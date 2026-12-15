@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/landing.png" alt="Mochi standing on a line of Python it is writing" width="100%" />
+<img src="docs/mochi.gif" alt="Scrolling the landing page: Mochi reads a problem, the code is written line by line, and all twelve tests pass" width="100%" />
 
 # Mochi
 
@@ -8,7 +8,9 @@
 
 Mochi helps you get ready for coding online assessments. It reads the problem with you, watches you type, and either guides you one step at a time or solves the problem live in your editor while explaining every line.
 
-[Run it locally](#run-it-locally) · [What's inside](#whats-inside) · [Engineering notes](#engineering-notes) · [Made by](#made-by)
+**[Try it at mochi.darb.co.il](https://mochi.darb.co.il)**
+
+[How it works](#how-it-works) · [Run it locally](#run-it-locally) · [What's inside](#whats-inside) · [Engineering notes](#engineering-notes) · [Made by](#made-by)
 
 [![CI](https://github.com/b14ckPanther/mochi/actions/workflows/ci.yml/badge.svg)](https://github.com/b14ckPanther/mochi/actions/workflows/ci.yml)
 ![Next.js](https://img.shields.io/badge/Next.js-16-0b0b0c?style=flat-square)
@@ -77,7 +79,8 @@ Every lesson moves through five stages: the problem, a quiz on the approach, hin
 - **Mock assessment.** Two problems, 70 minutes.
 - **Pattern cards** with spaced repetition, a complexity cheat sheet, and an interview kit with behavioural prompts.
 - **A LeetCode list** with links to each problem's solutions.
-- **Progress.** A completion percentage, per-lesson progress, XP, levels and achievements.
+- **Progress.** A completion percentage, per-lesson progress, XP, levels and achievements. Sign in with Google or GitHub and it follows you to every device.
+- **Install it.** On a phone, add it to your home screen and it runs as an app.
 
 ## Meet Mochi
 
@@ -93,7 +96,7 @@ Mochi is an original character, built entirely in code with three.js. It has ten
 
 ## Run it locally
 
-You need Node 20 or newer, pnpm, and a Claude API key from the [Claude Console](https://console.anthropic.com/).
+You need Node 20 or newer, pnpm, and a Claude API key from the [Claude Console](https://console.anthropic.com/). That key is the only setting you need.
 
 ```bash
 git clone https://github.com/b14ckPanther/mochi.git
@@ -105,24 +108,60 @@ pnpm dev
 
 Open [localhost:4848](http://localhost:4848). The landing page is at `/` and the app is at `/learn`.
 
-You can pick the model in the teacher panel: Opus for the best teaching, Sonnet for a balance, Haiku for speed and cost.
+Running locally, there are no daily limits and you can pick the model in the teacher panel: Opus for the best teaching, Sonnet for a balance, Haiku for speed and cost.
+
+**Accounts are optional.** Without them, progress stays in your browser. To turn them on, add a [Neon](https://neon.tech) Postgres database, a `BETTER_AUTH_SECRET` (`openssl rand -base64 32`), and a Google and a GitHub OAuth app. Every setting is listed in `.env.local.example`. Then create the tables:
+
+```bash
+node --env-file=.env.local node_modules/drizzle-kit/bin.cjs migrate
+```
 
 ## How it works
 
-```
-browser                                          your machine
-┌──────────────────────────────────────────┐     ┌────────────────────────┐
-│ Monaco editor  ◄── Mochi types here      │     │ /api/tutor  (stream)   │──► Claude
-│ Pyodide worker  ── runs and grades code  │ ──► │ /api/agent  (tools)    │──► Claude
-│ Agent loop      ── runs Mochi's tools    │     └────────────────────────┘
-│ three.js scene  ── Mochi                 │
-└──────────────────────────────────────────┘
+```mermaid
+flowchart LR
+  subgraph B["Browser"]
+    direction TB
+    ED["Monaco editor<br/>Mochi types here"]
+    PY["Pyodide worker<br/>runs and grades Python"]
+    AG["Agent loop<br/>runs Mochi's tools"]
+    M3["three.js scene<br/>Mochi"]
+    LS[("Local storage<br/>progress")]
+  end
+  subgraph V["Next.js on Vercel"]
+    direction TB
+    TU["/api/tutor<br/>streamed answers"]
+    AP["/api/agent<br/>tool calls"]
+    LM["Daily limits<br/>atomic counters"]
+    AU["/api/auth<br/>Better Auth"]
+    PR["/api/progress"]
+  end
+  CL["Claude API"]
+  DB[("Neon Postgres<br/>users, progress, usage")]
+  OA["Google / GitHub<br/>sign-in"]
+
+  AG -- "turn + editor state" --> AP
+  AP -- "tool calls" --> AG
+  AG -- "write, replace, run_tests" --> ED
+  AG -- "run_tests" --> PY
+  ED --> PY
+  ED -. "chat" .-> TU
+  TU --> LM
+  AP --> LM
+  LM --> DB
+  TU --> CL
+  AP --> CL
+  AU --> OA
+  AU --> DB
+  LS <-. "merge and sync" .-> PR
+  PR --> DB
 ```
 
 - **Your code never leaves the browser to run.** Python runs in a Web Worker with Pyodide. Grading kills the worker if a test takes too long.
-- **Mochi acts through tools.** The agent route gives Claude a small set of tools: `say`, `point`, `write`, `replace_lines`, `delete_lines`, `run_tests`, `your_turn` and `stay_quiet`. The browser runs each tool on your editor and sends the result back, so you see every keystroke Mochi makes.
-- **The key stays on your machine.** Only the two server routes in this project read it. The browser never sees it.
-- **Progress is stored in your browser** with local storage. There is no account and no database.
+- **Mochi acts through tools.** The agent route gives Claude a small set of tools: `say`, `point`, `write`, `replace_lines`, `delete_lines`, `run_tests`, `your_turn`, `draw` and `stay_quiet`. The browser runs each tool on your editor and sends the result back, so you see every keystroke Mochi makes.
+- **The key stays on the server.** Only the two Claude routes read it. The browser never sees it.
+- **Free, with a ceiling.** Guests get 3 messages a day and signed-in learners 15, on Haiku. The whole site also has a daily budget, so the bill can't run away.
+- **Progress lives in your browser first.** Signed in, a copy is kept in your account and merged with any other device, without losing anything you earned.
 - **Sound effects are synthesised** with the Web Audio API. There are no audio files.
 
 ### Project layout
@@ -133,6 +172,9 @@ src/
     page.tsx              landing page
     learn/page.tsx        the app
     api/tutor, api/agent  the only code that talks to Claude
+    api/auth, api/progress  sign-in and saved progress
+    api/usage             messages left today
+    (site)/               plans, sign-in and the policy pages
   components/
     teacher/              Mochi: geometry, moods, particles, scene
     TeacherPanel.tsx      chat and live sessions
@@ -144,7 +186,11 @@ src/
     agent.ts              the live session loop and tools
     python.ts             grading through the Pyodide worker
     content.ts            lessons, drills and lists
+    quota.ts, limits.ts   daily limits: the rules, then the counters
+    merge.ts, sync.ts     merging two copies of progress, and keeping the account's in step
     __tests__/            unit tests
+  db/                     the database schema (Drizzle)
+drizzle/                  migrations
 public/py-worker.js       the Python runner
 scripts/                  reference solution checker
 ```
@@ -163,13 +209,17 @@ The parts that took the most thought.
 
 **Nothing is downloaded for sound.** About twenty effects, from the purr to the snore, are synthesised with Web Audio and pre-rendered once with an `OfflineAudioContext`, so playing one costs nothing.
 
+**Daily limits can't be raced.** Each message is one SQL statement: insert today's row, or add one only while the count is under the limit, and return the new count. Two tabs sending at once can't both take the last message. One question in a live session can take Mochi up to 14 tool calls, so the first call returns a signed, short-lived turn pass, and the rest of that turn spend from it instead of from your messages. A call that fails gives its message back. Guests are counted by a salted hash of their IP address, never the address itself.
+
+**Two copies of progress merge without losing anything.** Sign in on a phone that already has work, and the account's copy and the phone's are combined field by field: a solved problem stays solved even if the other copy is newer, counters keep the higher number, and achievements and mock results are joined. Only things with no "better", like which page was open, go to the newer copy. The server keeps the newer save, so an old tab can't overwrite newer work.
+
 **The system prompt is cached.** The teaching rules are long and identical on every call, so they are sent with prompt caching, which keeps live sessions fast and cheap.
 
 ### Checks
 
 ```bash
 pnpm typecheck                      # TypeScript, strict
-pnpm test                           # grading, progress and spaced repetition
+pnpm test                           # grading, course data, daily limits and progress merging
 python3 scripts/check_solutions.py  # reference solutions against brute force
 ```
 
@@ -177,7 +227,7 @@ All three run in CI on every push, with a production build.
 
 ## Roadmap
 
-- A hosted demo that doesn't need your own key
+- Use your own Claude key in the app, with no daily limit
 - More languages for the code editor (Java and C++)
 - More lessons: graphs, dynamic programming and intervals
 - Recorded sessions you can replay
