@@ -3,7 +3,7 @@ import type { MetadataRoute } from 'next';
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: '/learn',
-    name: 'Mochi: coding assessment practice',
+    name: 'Mochi',
     short_name: 'Mochi',
     description: 'A 3D teacher that sits on your code. Lessons, real grading and live guided sessions for coding online assessments.',
     start_url: '/learn',
