@@ -125,9 +125,9 @@ export default function TeacherPanel() {
         <div className="flex min-w-0 items-center gap-2.5">
           <Sprout size={16} />
           <span className="font-display text-[19px] font-extrabold leading-none tracking-[-0.02em]">Mochi</span>
-          <span className="flex min-w-0 items-center gap-1.5 truncate text-[12.5px] text-mute">
+          <span title={live.busy ? 'thinking' : live.connected ? 'your teacher' : live.connected === false ? 'not connected' : undefined} className="flex min-w-0 items-center gap-1.5 truncate text-[12.5px] text-mute">
             <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${busy ? 'glow-dot !h-1.5 !w-1.5' : live.connected ? 'bg-good' : live.connected === false ? 'bg-bad' : 'bg-faint'}`} />
-            {live.busy ? 'thinking' : live.connected ? 'your teacher' : live.connected === false ? 'not connected' : ''}
+            <span className={live.busy ? '' : 'min-[1024px]:max-[1360px]:hidden'}>{live.busy ? 'thinking' : live.connected ? 'your teacher' : live.connected === false ? 'not connected' : ''}</span>
           </span>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">

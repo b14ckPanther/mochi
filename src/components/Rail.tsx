@@ -17,6 +17,8 @@ export default function Rail() {
   const { xp, level, into, need } = xpOf(s, LESSONS.map((l: { id: string }) => l.id), DRILLS.map((d: { id: string }) => d.id));
   const drillsDone = DRILLS.filter((d: { id: string }) => passed(item(s, 'd_' + d.id))).length;
   const c = course(s); const pct = c.pct;
+  // on narrow screens the rail is a strip: keep the current page in view
+  useEffect(() => { if (window.innerWidth < 1024) document.querySelector('nav [aria-current="page"]')?.scrollIntoView({ inline: 'center', block: 'nearest' }); }, [v]);
   const lvl = useRef(level); const [up, setUp] = useState(0);
   useEffect(() => { if (level > lvl.current) setUp((n) => n + 1); lvl.current = level; }, [level]);
   const Row = ({ id, label, mark, active }: { id: string; label: string; mark: React.ReactNode; active?: boolean }) => (

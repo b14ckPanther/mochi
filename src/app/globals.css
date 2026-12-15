@@ -38,7 +38,7 @@ body { min-height: 100vh; -webkit-font-smoothing: antialiased; }
 .prose-t li { margin: 0.2em 0; }
 .prose-t code { font-family: var(--font-mono); font-size: 0.95em; color: #f4c2a6; background: rgb(255 164 94 / 0.08); padding: 0.05em 0.35em; border-radius: 5px; }
 .prose-t b, .prose-t strong { color: #fff6ec; font-weight: 500; }
-.prose-t pre { font-family: var(--font-mono); background: var(--color-well); border: 1px solid var(--color-line); border-radius: 14px; padding: 12px 14px; margin: 0.4em 0 0.9em; white-space: pre-wrap; font-size: 14.5px; line-height: 1.55; }
+.prose-t pre { font-family: var(--font-mono); background: var(--color-well); border: 1px solid var(--color-line); border-radius: 14px; padding: 12px 14px; margin: 0.4em 0 0.9em; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 14.5px; line-height: 1.55; }
 .prose-t pre code { background: none; color: inherit; padding: 0; }
 .prose-t sup { font-size: 0.7em; }
 
@@ -517,6 +517,8 @@ aside[data-home='true'] .spill { opacity: 0; }
 /* ---- narrow: the rail becomes a bar on top, the teacher sits under the work */
 @media (max-width: 1023px) {
   .app-main { padding-top: 28px; }
+  .rail-row[aria-current='page']::before { left: 14px; right: 14px; top: auto; bottom: 1px; width: auto; height: 2px; }
+  .speech-to-right::before { display: none; }
 }
 @keyframes home-say { from { opacity: 0; transform: translateY(8px) scale(0.97); } }
 @media (prefers-reduced-motion: reduce) { .speech { animation: none !important; } }

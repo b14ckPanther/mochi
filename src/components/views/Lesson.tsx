@@ -30,7 +30,7 @@ export default function Lesson({ id }: { id: string }) {
         {STAGES.map((t, i) => (
           <li key={t} className="min-w-0 flex-1" aria-current={i === stage ? 'step' : undefined}>
             <div className="stage-bar" data-s={i < stage ? 'done' : i === stage ? 'now' : 'next'}><i /></div>
-            <div className={`mt-2.5 truncate text-[12.5px] transition-colors duration-500 ${i === stage ? 'text-text' : i < stage ? 'text-soft' : 'text-faint'}`}><span className="t-num mr-1.5 text-[11.5px] text-faint max-sm:hidden">0{i + 1}</span>{t}</div>
+            <div className={`mt-2.5 text-[12.5px] transition-colors duration-500 ${i === stage ? 'whitespace-nowrap text-text' : `truncate max-sm:hidden ${i < stage ? 'text-soft' : 'text-faint'}`}`}><span className="t-num mr-1.5 text-[11.5px] text-faint max-sm:hidden">0{i + 1}</span>{t}</div>
           </li>
         ))}
       </ol>
