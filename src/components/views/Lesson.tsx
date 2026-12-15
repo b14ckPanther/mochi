@@ -5,7 +5,7 @@ import { item, updItem, useAppState } from '@/lib/store';
 import { ask, react } from '@/lib/teacher';
 import { play } from '@/lib/sfx';
 import Workbench from '../Workbench';
-import { Btn, H1, H2, Html } from '../ui';
+import { Btn, H1, H2, Html, DifficultyRow } from '../ui';
 
 const STAGES = ['Why it matters', 'The idea', 'Watch it run', 'Quick check', 'Your turn'];
 type L = (typeof LESSONS)[number];
@@ -24,6 +24,7 @@ export default function Lesson({ id }: { id: string }) {
   return (
     <article className="pb-32">
       <div className="mb-3 text-[12px] uppercase tracking-[0.18em] text-mute">Lesson {l.n} of 10 · {l.pattern}</div>
+      <DifficultyRow d={l.diff} like={l.like} />
       <H1>{l.title}</H1>
       <div className="mb-10 mt-6 flex gap-1.5">
         {STAGES.map((t, i) => (

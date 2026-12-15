@@ -41,3 +41,24 @@ export function mdToHtml(t: string) {
   }
   return out;
 }
+
+const DIFF: Record<string, { label: string; cls: string }> = {
+  easy: { label: 'Easy', cls: 'text-[#5fb8a0] bg-[#5fb8a0]/10 border-[#5fb8a0]/25' },
+  medium: { label: 'Medium', cls: 'text-[#e2b44f] bg-[#e2b44f]/10 border-[#e2b44f]/25' },
+  hard: { label: 'Hard', cls: 'text-[#e8705f] bg-[#e8705f]/10 border-[#e8705f]/25' },
+};
+const norm = (d: string) => ({ e: 'easy', m: 'medium', med: 'medium', h: 'hard' } as Record<string, string>)[d.toLowerCase()] ?? d.toLowerCase();
+/** Difficulty pill, coloured the way LeetCode colours it. */
+export function Difficulty({ d, className = '' }: { d: string; className?: string }) {
+  const x = DIFF[norm(d)] ?? DIFF.medium;
+  return <span className={`inline-flex items-center rounded-full border px-2.5 py-[3px] text-[12.5px] font-medium leading-none ${x.cls} ${className}`}>{x.label}</span>;
+}
+/** Difficulty plus the closest real LeetCode problem, shown above a question. */
+export function DifficultyRow({ d, like }: { d: string; like?: { n: number; title: string; slug: string } }) {
+  return (
+    <div className="mb-4 flex flex-wrap items-center gap-3 text-[13.5px] text-mute">
+      <Difficulty d={d} />
+      {like && <a href={`https://leetcode.com/problems/${like.slug}/`} target="_blank" rel="noopener noreferrer" className="transition hover:text-text">Same difficulty as LeetCode {like.n}. {like.title}</a>}
+    </div>
+  );
+}
