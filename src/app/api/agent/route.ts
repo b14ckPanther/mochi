@@ -1,11 +1,12 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { TUTOR_SYSTEM } from '@/lib/prompt';
 import { AGENT_ADDENDUM } from '@/lib/agent-prompt';
+import { charge, secret, spend, who } from '@/lib/limits';
+import { makeTurnPass, modelFor, readTurnPass, TURN_CALLS } from '@/lib/quota';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-const ALLOWED = new Set(['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5']);
 const MOODS = ['happy', 'laugh', 'encourage', 'thinking', 'celebrate', 'nervous', 'sad'];
 
 const TOOLS: Anthropic.Tool[] = [
@@ -31,8 +32,16 @@ const TOOLS: Anthropic.Tool[] = [
 
 export async function POST(req: Request) {
   if (!process.env.ANTHROPIC_API_KEY) return Response.json({ error: 'NO_KEY' }, { status: 401 });
-  const body = (await req.json()) as { messages: Anthropic.MessageParam[]; model?: string };
-  const model = body.model && ALLOWED.has(body.model) ? body.model : 'claude-opus-5-5';
+  const body = (await req.json()) as { messages: Anthropic.MessageParam[]; model?: string; pass?: string };
+  const w = await who();
+  const model = modelFor(w.plan, body.model);
+  // a follow-up call inside a turn shows the pass the first call got, and spends no message;
+  // each pass covers at most TURN_CALLS calls
+  const passId = readTurnPass(body.pass, w.key, secret());
+  if (passId && !(await spend('t:' + passId, TURN_CALLS))) return Response.json({ error: 'ERR_OTHER: this turn ran too long' }, { status: 429 });
+  const paid = await charge(w, !passId);
+  if (!paid.ok) return Response.json(paid.body, { status: paid.status });
+  const pass = passId ? body.pass : makeTurnPass(w.key, secret()).pass;
   const client = new Anthropic();
   try {
     const stream = client.messages.stream({
@@ -41,8 +50,9 @@ export async function POST(req: Request) {
       tools: TOOLS, messages: body.messages,
     });
     const fin = await stream.finalMessage();
-    return Response.json({ content: fin.content, stop_reason: fin.stop_reason });
+    return Response.json({ content: fin.content, stop_reason: fin.stop_reason, pass });
   } catch (e: unknown) {
+    await paid.refund();
     const status = (e as { status?: number }).status ?? 500;
     return Response.json({ error: status === 401 ? 'ERR_KEY' : status === 429 ? 'ERR_RATE' : status === 529 || status === 503 ? 'ERR_BUSY' : 'ERR_OTHER: ' + String((e as Error).message || e) }, { status });
   }
