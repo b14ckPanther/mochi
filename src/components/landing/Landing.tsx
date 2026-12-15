@@ -690,6 +690,11 @@ export default function Landing() {
           <footer className="lp-foot">
             <p>Mochi is an original character. It is not affiliated with Amazon, or with any other company shown or named here.</p>
             <p>Free and open source under the MIT licence.</p>
+            <nav className="lp-foot-links" aria-label="Policies">
+              <Link href="/terms">Terms of Use</Link>
+              <Link href="/privacy">Privacy Policy</Link>
+              <Link href="/accessibility">Accessibility Statement</Link>
+            </nav>
           </footer>
           </section>
         </div>

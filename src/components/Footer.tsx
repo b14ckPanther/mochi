@@ -7,6 +7,11 @@ const LINKS = [
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/nouraldenmousa/' },
   { label: 'Source', href: 'https://github.com/b14ckPanther/mochi' },
 ];
+const POLICIES = [
+  { label: 'Terms', href: '/terms' },
+  { label: 'Privacy', href: '/privacy' },
+  { label: 'Accessibility', href: '/accessibility' },
+];
 const EMAIL = 'nouraldenmousa.is@gmail.com';
 
 export default function Footer() {
@@ -22,6 +27,7 @@ export default function Footer() {
           {LINKS.map((l) => <a key={l.label} href={l.href} target="_blank" rel="noopener noreferrer" className="transition hover:text-accent">{l.label}</a>)}
           <a href={`mailto:${EMAIL}`} className="transition hover:text-accent">Email</a>
           <button onClick={() => { navigator.clipboard?.writeText(EMAIL); setCopied(true); setTimeout(() => setCopied(false), 1600); }} className="font-mono text-[12px] text-faint transition hover:text-text cursor-pointer">{copied ? 'copied' : 'copy email'}</button>
+          {POLICIES.map((l) => <a key={l.href} href={l.href} className="transition hover:text-accent">{l.label}</a>)}
         </nav>
       </div>
     </footer>
