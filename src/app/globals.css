@@ -390,3 +390,10 @@ body { min-height: 100vh; -webkit-font-smoothing: antialiased; }
   .lp-fig *, .lp-maker-name { animation: none !important; transition: none !important; }
 }
 
+/* arrival from the landing page: starts on the landing's last frame */
+.mochi-entrance { pointer-events: none; }
+.mochi-entrance-glyph { position: absolute; left: 0; top: 0; width: 64px; height: 64px; will-change: transform, opacity; }
+.mochi-entrance-glyph::before { content: ''; position: absolute; left: 50%; top: 50%; width: 46vmin; height: 46vmin; margin: -23vmin 0 0 -23vmin; border-radius: 50%; background: radial-gradient(circle, rgba(255, 164, 94, 0.34) 0, rgba(217, 119, 87, 0.13) 34%, rgba(217, 119, 87, 0) 68%); }
+.mochi-entrance-glyph svg { position: relative; display: block; width: 100%; height: 100%; fill: none; stroke: #ffd3ad; stroke-width: 3.4; stroke-linecap: round; filter: drop-shadow(0 0 6px #ffa45e) drop-shadow(0 0 20px rgba(255, 138, 76, 0.85)); }
+::view-transition-group(mochi-hero) { animation-duration: 0.01s; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.18s; }
