@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import { CARDS, PROMPTS, type PatternCard, type ReviewState } from '@/lib/cards';
+import { H1, Kicker } from '../ui';
 
 /* ---------- helpers ---------- */
 
@@ -51,16 +52,16 @@ function Boxes({ box }: { box: number }) {
 
 function Front({ c, box, sheen }: { c: PatternCard; box: number; sheen: boolean }) {
   return (
-    <div className="absolute inset-0 flex flex-col overflow-hidden rounded-[22px] border border-accent/35 bg-gradient-to-b from-raise to-panel p-6" style={hidden}>
-      <div className="pointer-events-none absolute inset-[7px] rounded-[16px] border border-line" />
-      <div className="relative flex items-center justify-between text-[11px] uppercase tracking-[0.2em] text-mute">
-        <span>Pattern {String(lessonNo(c)).padStart(2, '0')}</span>
+    <div className="absolute inset-0 flex flex-col overflow-hidden rounded-[22px] bg-[radial-gradient(110%_60%_at_50%_-10%,rgb(255_164_94/0.13),transparent_60%),linear-gradient(180deg,#1a1817,#111011)] p-6 shadow-[inset_0_1px_0_rgb(255_196_150/0.22),inset_0_0_0_1px_rgb(255_164_94/0.2)]" style={hidden}>
+      <div className="pointer-events-none absolute inset-[7px] rounded-[16px] shadow-[inset_0_0_0_1px_rgb(242_233_221/0.06)]" />
+      <div className="relative flex items-center justify-between text-[12.5px] text-mute">
+        <span>Pattern <span className="t-num text-hot">{String(lessonNo(c)).padStart(2, '0')}</span></span>
         <Boxes box={box} />
       </div>
       <h3 className="font-display relative mt-6 text-[38px] font-extrabold leading-[0.98] tracking-tight text-text">{c.name}</h3>
       <p className="relative mt-3 text-[14.5px] leading-snug text-mute">{c.hook}</p>
-      <div className="relative mt-auto rounded-2xl border border-line bg-ink/70 px-4 py-4">
-        <pre className="font-mono text-[15px] leading-[1.35] text-accent">{c.glyph}</pre>
+      <div className="well relative mt-auto px-4 py-4">
+        <pre className="font-mono text-[15px] leading-[1.35] text-hot [text-shadow:0_0_14px_rgb(255_140_70/0.45)]">{c.glyph}</pre>
       </div>
       <div className="relative mt-4 text-[12px] text-faint">Tap to flip</div>
       {sheen && (
@@ -76,26 +77,26 @@ function Front({ c, box, sheen }: { c: PatternCard; box: number; sheen: boolean 
 function Back({ c, flipped = true }: { c: PatternCard; flipped?: boolean }) {
   return (
     <div
-      className="absolute inset-0 flex flex-col gap-3 overflow-y-auto rounded-[22px] border border-accent/35 bg-gradient-to-b from-raise to-panel p-5"
+      className="absolute inset-0 flex flex-col gap-3 overflow-y-auto rounded-[22px] bg-[linear-gradient(180deg,#1a1817,#111011)] p-5 shadow-[inset_0_1px_0_rgb(255_196_150/0.18),inset_0_0_0_1px_rgb(255_164_94/0.18)]"
       style={{ ...hidden, transform: 'rotateY(180deg)' }}
       aria-hidden={!flipped}
     >
       <div className="font-display text-[22px] font-extrabold text-text">{c.name}</div>
       <div>
-        <div className="mb-1.5 text-[10.5px] uppercase tracking-[0.2em] text-mute">You will hear</div>
+        <div className="mb-1.5 text-[12.5px] text-mute">You will hear</div>
         <ul className="flex flex-wrap gap-1.5">
           {c.trigger.map((t) => (
-            <li key={t} className="rounded-full border border-line bg-ink/60 px-2.5 py-1 text-[12px] text-text/90">{t}</li>
+            <li key={t} className="rounded-full bg-white/[0.05] px-2.5 py-1 text-[12px] text-text/90 shadow-[inset_0_0_0_1px_rgb(242_233_221/0.08)]">{t}</li>
           ))}
         </ul>
       </div>
       <div>
-        <div className="mb-1.5 text-[10.5px] uppercase tracking-[0.2em] text-mute">Skeleton</div>
-        <pre className="overflow-x-auto rounded-xl border border-line bg-[#0e0e0f] px-3 py-2.5 font-mono text-[11.5px] leading-[1.45] text-text/90">{c.skeleton}</pre>
+        <div className="mb-1.5 text-[12.5px] text-mute">Skeleton</div>
+        <pre className="well overflow-x-auto !rounded-xl px-3 py-2.5 font-mono text-[11.5px] leading-[1.45] text-text/90">{c.skeleton}</pre>
       </div>
       <div className="text-[12.5px] leading-snug"><span className="text-mute">Cost </span><span className="font-mono text-text">{c.complexity}</span></div>
       <div className="text-[12.5px] leading-snug"><span className="text-bad">Trap </span><span className="text-text/90">{c.trap}</span></div>
-      <div className="mt-auto border-t border-line pt-3 font-display text-[16px] font-extrabold leading-snug text-accent">{c.mnemonic}</div>
+      <div className="lit mt-auto border-t border-line pt-3 font-display text-[16px] font-extrabold leading-snug">{c.mnemonic}</div>
     </div>
   );
 }
@@ -128,7 +129,7 @@ function FlipCard({ c, box, flipped, onFlip, height, reduced }: { c: PatternCard
 
   return (
     <div
-      className="group relative w-full cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-accent/60 rounded-[22px]"
+      className="group relative w-full cursor-pointer rounded-[22px] outline-none focus-visible:ring-2 focus-visible:ring-hot/70 focus-visible:ring-offset-4 focus-visible:ring-offset-ink"
       style={{ perspective: 1100, height }}
       onPointerMove={move}
       onPointerLeave={leave}
@@ -158,11 +159,10 @@ function FlipCard({ c, box, flipped, onFlip, height, reduced }: { c: PatternCard
 
 function LockedCard({ c, height }: { c: PatternCard; height: number }) {
   return (
-    <div className="relative flex w-full flex-col items-center justify-center overflow-hidden rounded-[22px] border border-dashed border-line bg-panel/60 p-6 text-center" style={{ height }}>
-      <div className="pointer-events-none absolute inset-[7px] rounded-[16px] border border-line/60" />
+    <div className="relative flex w-full flex-col items-center justify-center overflow-hidden rounded-[22px] bg-white/[0.015] p-6 text-center shadow-[inset_0_0_0_1px_rgb(242_233_221/0.05)]" style={{ height }}>
       <pre className="font-mono text-[15px] leading-[1.35] text-faint/50 blur-[1.5px] select-none" aria-hidden="true">{c.glyph}</pre>
       <div className="font-display mt-6 text-[28px] font-extrabold tracking-tight text-faint">???</div>
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#55544f" strokeWidth="1.8" strokeLinecap="round" className="mt-3" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#5d5751" strokeWidth="1.8" strokeLinecap="round" className="mt-3" aria-hidden="true">
         <rect x="5" y="11" width="14" height="9" rx="2.5" /><path d="M8 11V8a4 4 0 0 1 8 0v3" />
       </svg>
       <div className="mt-2 text-[13.5px] text-mute">Pass lesson {lessonNo(c)} to unlock</div>
@@ -179,7 +179,7 @@ function Collection({ unlocked, review, reduced }: { unlocked: string[]; review:
     <div>
       <div className="mb-6 flex items-center gap-3 text-[14px] text-mute">
         <span className="font-mono text-text">{got}</span> of {CARDS.length} collected
-        <span className="h-1.5 w-40 overflow-hidden rounded-full bg-line"><span className="block h-full rounded-full bg-accent transition-all duration-700" style={{ width: `${(got / CARDS.length) * 100}%` }} /></span>
+        <span className="meter w-40"><i style={{ width: `${Math.max(1.5, (got / CARDS.length) * 100)}%` }} /></span>
       </div>
       <div className="grid gap-7" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(290px, 1fr))' }}>
         {CARDS.map((c) =>
@@ -246,7 +246,7 @@ function Review({ unlocked, review, onReview, reduced }: { unlocked: string[]; r
       <Notice line={line}>
         <div className="flex flex-col items-center gap-3">
           {total > 0 && <div className="font-mono text-[14px] text-mute">{session.knew} of {total} knew it</div>}
-          <button onClick={() => { setSession(makeSession(have.map((c) => c.id))); setRevealed(false); }} className="cursor-pointer rounded-full border border-line px-5 py-2 text-[14px] text-text transition hover:border-accent/60">Practise all {have.length} anyway</button>
+          <button onClick={() => { setSession(makeSession(have.map((c) => c.id))); setRevealed(false); }} className="btn btn-sm">Practise all {have.length} anyway</button>
         </div>
       </Notice>
     );
@@ -257,23 +257,22 @@ function Review({ unlocked, review, onReview, reduced }: { unlocked: string[]; r
     <div className="mx-auto max-w-[420px]">
       <div className="mb-4 flex items-center gap-3 text-[13px] text-mute">
         <span className="font-mono text-text">{session.i + 1}</span> / {total}
-        <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-line"><span className="block h-full rounded-full bg-accent transition-all duration-500" style={{ width: `${(session.i / total) * 100}%` }} /></span>
+        <span className="meter flex-1"><i style={{ width: `${(session.i / total) * 100}%` }} /></span>
       </div>
 
       {!revealed ? (
-        <div className="relative flex flex-col rounded-[22px] border border-accent/35 bg-gradient-to-b from-raise to-panel p-7" style={{ minHeight: 420 }}>
-          <div className="pointer-events-none absolute inset-[7px] rounded-[16px] border border-line" />
-          <div className="relative text-[11px] uppercase tracking-[0.2em] text-mute">Which pattern?</div>
+        <div className="sheet-lit relative flex flex-col p-7" style={{ minHeight: 420 }}>
+          <div className="relative text-[13px] text-mute">Which pattern?</div>
           <p className="font-display relative mt-5 text-[28px] font-extrabold leading-[1.1] tracking-tight text-text">{session.prompts[session.i]}</p>
           <p className="relative mt-4 text-[14px] text-mute">Picture the skeleton before you flip.</p>
-          <button onClick={() => setRevealed(true)} className="relative mt-auto cursor-pointer rounded-full bg-accent px-6 py-3 text-[15px] font-medium text-[#1a0d08] transition hover:brightness-110">Reveal the card</button>
+          <button onClick={() => setRevealed(true)} className="btn btn-primary relative mt-auto">Reveal the card</button>
         </div>
       ) : (
         <div>
           <FlipCard key={c.id} c={c} box={review[c.id]?.box ?? 0} flipped onFlip={() => {}} height={600} reduced={reduced} />
           <div className="mt-5 grid grid-cols-2 gap-3">
-            <button onClick={() => finish(false)} className="cursor-pointer rounded-full border border-line px-5 py-3 text-[15px] text-text transition hover:border-bad/70">Not yet</button>
-            <button onClick={() => finish(true)} className="cursor-pointer rounded-full bg-accent px-5 py-3 text-[15px] font-medium text-[#1a0d08] transition hover:brightness-110">Knew it</button>
+            <button onClick={() => finish(false)} className="btn">Not yet</button>
+            <button onClick={() => finish(true)} className="btn btn-primary">Knew it</button>
           </div>
         </div>
       )}
@@ -283,7 +282,7 @@ function Review({ unlocked, review, onReview, reduced }: { unlocked: string[]; r
 
 function Notice({ line, children }: { line: string; children?: React.ReactNode }) {
   return (
-    <div className="mx-auto flex max-w-[460px] flex-col items-center rounded-[22px] border border-line bg-panel px-8 py-12 text-center">
+    <div className="sheet mx-auto flex max-w-[460px] flex-col items-center px-8 py-12 text-center">
       <Mochi size={44} />
       <p className="font-display mt-5 text-[24px] font-extrabold leading-tight tracking-tight text-text">{line}</p>
       <div className="mt-6">{children}</div>
@@ -298,13 +297,12 @@ export default function Cards({ unlocked, review, onReview }: { unlocked: string
   const reduced = useReducedMotion();
   return (
     <div className="pb-32">
-      <div className="mb-3 text-[12px] uppercase tracking-[0.18em] text-mute">Memorize it</div>
-      <h1 className="font-display mb-3 text-[44px] font-extrabold leading-none tracking-tight text-text">Pattern cards</h1>
-      <p className="mb-8 max-w-[600px] text-[16px] leading-relaxed text-text/80">Ten patterns cover most of what you will meet. Pass a lesson to collect its card, then flip them until the skeletons come out of your fingers on their own.</p>
-      <div role="tablist" className="mb-9 inline-flex rounded-full border border-line bg-panel p-1">
+      <Kicker>Memorize it</Kicker>
+      <H1>Pattern cards</H1>
+      <p className="t-lead mb-10 max-w-[600px]">Ten patterns cover most of what you will meet. Pass a lesson to collect its card, then flip them until the skeletons come out of your fingers on their own.</p>
+      <div role="tablist" className="segmented mb-10">
         {(['collection', 'review'] as const).map((m) => (
-          <button key={m} role="tab" aria-selected={mode === m} onClick={() => setMode(m)}
-            className={`cursor-pointer rounded-full px-5 py-2 text-[14px] transition ${mode === m ? 'bg-accent text-[#1a0d08]' : 'text-mute hover:text-text'}`}>
+          <button key={m} role="tab" aria-selected={mode === m} onClick={() => setMode(m)}>
             {m === 'collection' ? 'Collection' : 'Review'}
           </button>
         ))}
