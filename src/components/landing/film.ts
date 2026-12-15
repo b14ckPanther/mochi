@@ -365,16 +365,17 @@ export function film(s: number, after: number, layout: Layout, aspect: number, f
   const keys = keysFor(layout, aspect);
 
   // ---- camera
+  // the film's own shot for this point of the scroll
+  const list = keys.film;
+  let n = 0;
+  while (n < list.length - 2 && s >= list[n + 1].s) n++;
+  mixShot(list[n].shot, list[n + 1].shot, smooth(span(s, list[n].s, list[n + 1].s)), f.shot);
   if (after > 0.0001) {
     const i = Math.min(keys.after.length - 2, Math.floor(after));
-    mixShot(keys.after[i], keys.after[i + 1], smooth(after - i), f.shot);
-  } else {
-    const list = keys.film;
-    let i = 0;
-    while (i < list.length - 2 && s >= list[i + 1].s) i++;
-    const a = list[i];
-    const b = list[i + 1];
-    mixShot(a.shot, b.shot, smooth(span(s, a.s, b.s)), f.shot);
+    // the first move leaves from wherever the film is, not from its last frame: scrolling back up
+    // fast, `after` is still fading out while the film is already mid-way, and a fixed start would
+    // hold the camera on the closing portrait over the wrong part of the story
+    mixShot(i === 0 ? f.shot : keys.after[i], keys.after[i + 1], smooth(after - i), f.shot);
   }
 
   // ---- the page
