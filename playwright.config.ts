@@ -16,7 +16,8 @@ export default defineConfig({
   timeout: 60_000,
   expect: { timeout: 15_000 },
   retries: CI ? 1 : 0,
-  workers: CI ? 2 : 3,
+  // one browser at a time in CI: its 2 cores draw the 3D scene in software, and two at once starve each other
+  workers: CI ? 1 : 3,
   reporter: CI ? [['github'], ['list']] : 'list',
   use: { baseURL: `http://localhost:${PORT}`, trace: 'retain-on-failure' },
   projects: [
