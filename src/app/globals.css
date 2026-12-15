@@ -525,6 +525,17 @@ aside[data-home='true'] .spill { opacity: 0; }
   .app-main { padding-top: calc(var(--top-h) + 26px); padding-bottom: calc(var(--dock) + 84px); }
   .speech-to-right::before { display: none; }
 
+  /* no zoom on focus: iOS zooms into anything under 16px */
+  .field, .field-mono { font-size: 16px; }
+  .select { font-size: 16px; padding: 9px 30px 9px 14px; }
+  /* thumbs, not cursors */
+  .btn, .segmented > button { min-height: 44px; }
+  .btn-sm, .btn-xs { padding-top: 0; padding-bottom: 0; }
+  .btn-xs { font-size: 13.5px; padding-left: 15px; padding-right: 15px; }
+  .pill { min-height: 40px; padding: 0 15px; font-size: 14px; }
+  .app footer nav > * { min-height: 44px; display: inline-flex; align-items: center; }
+  .app main textarea, .app main input { font-size: 16px; }
+
   /* the header: mark, course, sound */
   .m-top { position: fixed; inset: 0 0 auto 0; z-index: 45; display: flex; align-items: center; justify-content: space-between; height: var(--top-h); padding: env(safe-area-inset-top) calc(8px + env(safe-area-inset-right)) 0 calc(12px + env(safe-area-inset-left)); background: rgb(11 11 12 / 0.82); -webkit-backdrop-filter: blur(18px) saturate(1.4); backdrop-filter: blur(18px) saturate(1.4); box-shadow: inset 0 -1px 0 rgb(242 233 221 / 0.07); }
   .m-hit { min-height: 44px; }

@@ -22,8 +22,8 @@ export function LeetList() {
               <div className="mt-1 text-[13px] text-mute">{p} · <a href={`https://leetcode.com/problems/${slug}/solutions/`} target="_blank" rel="noopener noreferrer" className="underline decoration-line underline-offset-4 transition hover:text-text hover:decoration-soft">solutions</a> · <span className="t-num text-[12.5px]">{DAYS[day]}</span></div>
             </div>
             <span className="pt-1 max-sm:hidden"><Difficulty d={d} /></span>
-            <select aria-label={`Status for ${t}`} value={v.s} onChange={(e) => setState((x) => { x.lc[slug] = { ...(x.lc[slug] || { n: '' }), s: e.target.value }; })} className={`select justify-self-end text-[13px] ${done ? '!text-hot !shadow-[inset_0_0_0_1px_rgb(255_164_94/0.4)]' : ''}`}>{S.map((o) => <option key={o}>{o}</option>)}</select>
-            <div className="col-start-2 col-end-4 sm:col-end-5"><input aria-label={`Notes for ${t}`} value={v.n} onChange={(e) => setState((x) => { x.lc[slug] = { ...(x.lc[slug] || { s: 'To do' }), n: e.target.value }; })} placeholder="what tripped me up" className="w-full rounded-lg bg-transparent px-0 py-1 text-[13.5px] text-soft outline-none placeholder:text-faint focus:bg-white/[0.03] focus:px-2" /></div>
+            <select aria-label={`Status for ${t}`} value={v.s} onChange={(e) => setState((x) => { x.lc[slug] = { ...(x.lc[slug] || { n: '' }), s: e.target.value }; })} className={`select justify-self-end text-[13px] max-lg:text-[16px] ${done ? '!text-hot !shadow-[inset_0_0_0_1px_rgb(255_164_94/0.4)]' : ''}`}>{S.map((o) => <option key={o}>{o}</option>)}</select>
+            <div className="col-start-2 col-end-4 sm:col-end-5"><input aria-label={`Notes for ${t}`} value={v.n} onChange={(e) => setState((x) => { x.lc[slug] = { ...(x.lc[slug] || { s: 'To do' }), n: e.target.value }; })} placeholder="what tripped me up" className="w-full rounded-lg bg-transparent px-0 py-1 text-[13.5px] text-soft outline-none placeholder:text-faint focus:bg-white/[0.03] focus:px-2 max-lg:min-h-[44px] max-lg:text-[16px]" /></div>
           </div>); })}
       </div>
     </div>

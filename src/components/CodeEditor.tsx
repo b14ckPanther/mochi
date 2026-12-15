@@ -2,6 +2,7 @@
 import Editor, { type OnMount } from '@monaco-editor/react';
 import { play } from '@/lib/sfx';
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import { useIsPhone } from './phone';
 
 type Monaco = Parameters<OnMount>[1];
 type Ed = Parameters<OnMount>[0];
@@ -73,6 +74,8 @@ const CodeEditor = forwardRef<EditorHandle, Props>(function CodeEditor({ value, 
   const wrap = useRef<HTMLDivElement>(null);
   const [sel, setSel] = useState<{ text: string; top: number; left: number } | null>(null);
   const [demo, setDemo] = useState(false);
+  // on phones: about half the screen, and a narrower gutter so more code fits per line
+  const phone = useIsPhone();
 
   const onMount: OnMount = (editor, monaco) => {
     ed.current = editor; mon.current = monaco; defineTheme(monaco); monaco.editor.setTheme('spark');
@@ -204,7 +207,7 @@ const CodeEditor = forwardRef<EditorHandle, Props>(function CodeEditor({ value, 
   return (
     <div ref={wrap} className="well well-edge relative overflow-hidden rounded-[20px]">
       <Editor
-        height={height}
+        height={phone ? 'clamp(300px, 54dvh, 460px)' : height}
         defaultLanguage="python"
         value={value}
         onChange={(v) => { if (!demo) onChange(v ?? ''); }}
@@ -215,7 +218,7 @@ const CodeEditor = forwardRef<EditorHandle, Props>(function CodeEditor({ value, 
           scrollBeyondLastLine: false, padding: { top: 16, bottom: 16 }, renderLineHighlight: 'line', tabSize: 4, insertSpaces: true,
           automaticLayout: true, smoothScrolling: true, cursorBlinking: 'smooth', cursorSmoothCaretAnimation: 'on', readOnly,
           overviewRulerLanes: 0, hideCursorInOverviewRuler: true, scrollbar: { verticalScrollbarSize: 8, horizontalScrollbarSize: 8 },
-          guides: { indentation: true }, wordWrap: 'on', quickSuggestions: false, suggestOnTriggerCharacters: false, parameterHints: { enabled: false },
+          guides: { indentation: true }, wordWrap: 'on', lineNumbersMinChars: phone ? 3 : 5, lineDecorationsWidth: phone ? 6 : 10, folding: !phone, quickSuggestions: false, suggestOnTriggerCharacters: false, parameterHints: { enabled: false },
         }}
       />
       {sel && onExplain && (
