@@ -3,6 +3,7 @@ import { DRILLS, LC, LESSONS } from '@/lib/content';
 import { course } from '@/lib/course';
 import { installApp, useCanInstall } from './Pwa';
 import { SoundToggle } from './SoundToggle';
+import { AccountChip } from './Account';
 import { Sprout } from './ui';
 import { useEffect, useRef, useState } from 'react';
 import { play } from '@/lib/sfx';
@@ -61,7 +62,10 @@ export default function Rail() {
         <Row id="kit" label="Interview kit" mark={dot('none')} />
         <Row id="sheet" label="Cheat sheet" mark={dot('none')} />
       </div>
-      <div className="flex items-center justify-between px-3 pt-4"><SoundToggle /><div className="flex items-center gap-3">{canInstall && <button onClick={installApp} className="pill py-1 text-[12px] text-accent">Install app</button>}<a href="/signin" className="text-[12.5px] text-mute transition hover:text-text">Sign in</a><a href="/" className="text-[12.5px] text-mute transition hover:text-text">About Mochi</a></div></div>
+      <div className="space-y-3 px-3 pt-4">
+        <AccountChip />
+        <div className="flex items-center justify-between gap-3 whitespace-nowrap"><SoundToggle /><div className="flex items-center gap-3">{canInstall && <button onClick={installApp} className="pill py-1 text-[12px] text-accent">Install app</button>}<a href="/" className="text-[12.5px] text-mute transition hover:text-text">About Mochi</a></div></div>
+      </div>
     </nav>
   );
 }

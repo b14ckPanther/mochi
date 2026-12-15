@@ -112,7 +112,8 @@ export default function TeacherPanel() {
     play('purr'); setTimeout(() => play('giggle'), 700);
     setState((x) => { x.pets += 1; }); afterProgress();
     const now = Date.now();
-    if (live.connected && !live.busy && now - lastPet.current > 120000) { lastPet.current = now; ask(view, 'PETTED', 'pets Mochi'); }
+    // a pet only gets a spoken reply when messages aren't counted; otherwise it's just the laugh
+    if (live.connected && !live.busy && live.allowance?.limit === null && now - lastPet.current > 120000) { lastPet.current = now; ask(view, 'PETTED', 'pets Mochi'); }
     else react('laugh', 2500);
   }
 
@@ -185,9 +186,13 @@ export default function TeacherPanel() {
           </span>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
-          <select aria-label="Model" value={s.model} onChange={(e) => setState((x) => { x.model = e.target.value; })} className="select">
-            <option value="claude-opus-5-5">Opus 5.5</option><option value="claude-sonnet-5-5">Sonnet 5.5</option><option value="claude-haiku-5-5">Haiku 5.5</option>
-          </select>
+          {live.allowance && live.allowance.limit !== null ? (
+            <a href="/plans" title="Free plans run on Haiku. See the plans for more." className="pill py-[6px] text-[12.5px]">Haiku 5.5</a>
+          ) : (
+            <select aria-label="Model" value={s.model} onChange={(e) => setState((x) => { x.model = e.target.value; })} className="select">
+              <option value="claude-opus-5-5">Opus 5.5</option><option value="claude-sonnet-5-5">Sonnet 5.5</option><option value="claude-haiku-5-5">Haiku 5.5</option>
+            </select>
+          )}
           <button onClick={() => setHistory((h) => !h)} aria-pressed={history} className="pill py-[6px] text-[12.5px]">{history ? 'Latest' : 'History'}</button>
           <button ref={closeBtn} onClick={close} aria-label="Close Mochi" className="t-close lg:hidden">
             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><path d="m3.5 6 4.5 4.5L12.5 6" /></svg>
@@ -246,7 +251,7 @@ export default function TeacherPanel() {
                     <button onClick={learnerShow} className="btn btn-xs">Show me this step</button></div>}
                 </div>)}
             {sess.busy && <div className="pulse pl-1 text-[13px] text-mute">Mochi is working…</div>}
-            {sess.error && <p className="text-[13px] text-bad">{sess.error}</p>}
+            {sess.error && (isLimit(sess.error) ? <LimitCard code={sess.error} /> : <p className="text-[13px] text-bad">{sess.error}</p>)}
           </div>
         ) : live.connected === false ? (
           <div className="rise speech text-[14.5px]">
@@ -272,7 +277,7 @@ export default function TeacherPanel() {
                   {!live.busy && last && <button className="btn btn-xs" onClick={() => playOnBoard(parseWalk(last.content), 'Typing it with you')}>Replay on the board</button>}</div>
               : showing ? <div className="prose-t" dangerouslySetInnerHTML={{ __html: mdToHtml(showing) }} />
               : <Welcome kind={ctx.kind} view={view} />}
-            {live.error && <p className="mt-3 text-[13.5px] text-bad">{live.error}</p>}
+            {live.error && (isLimit(live.error) ? <div className="mt-3"><LimitCard code={live.error} /></div> : <p className="mt-3 text-[13.5px] text-bad">{live.error}</p>)}
           </div>
         )}
         {!history && chat.length > 0 && !live.busy && chat[chat.length - 1].role === 'user' && null}
@@ -291,6 +296,7 @@ export default function TeacherPanel() {
               className="min-h-[48px] flex-1 resize-none bg-transparent py-2.5 text-[14.5px] leading-relaxed text-text outline-none placeholder:text-faint max-lg:text-[16px]" />
             <button onClick={() => q.trim() && send(q.trim())} disabled={!canSend} className="btn btn-primary btn-sm shrink-0">Send</button>
           </div>
+          <Left />
         </div>
       )}
       {toast && <div role="status" className="rise sheet-lit absolute bottom-32 left-5 right-5 z-20 rounded-2xl bg-[#17120f] px-4 py-3 text-[13.5px]">{toast}</div>}
@@ -298,6 +304,39 @@ export default function TeacherPanel() {
     </aside>
     <MochiButton open={sheet} busy={busy} unread={unread} peek={peek} onOpen={() => { play('open'); setTeacherOpen(true); }} onPeekDone={() => setPeek(null)} />
   </>);
+}
+
+const isLimit = (code: string) => /^(LIMIT_|BUSY_TODAY)/.test(code);
+
+/** Today's messages are spent: say so warmly, and show the next step that fits the plan. */
+function LimitCard({ code }: { code: string }) {
+  const guest = code === 'LIMIT_GUEST';
+  const busy = code === 'BUSY_TODAY';
+  return (
+    <div className="rise sheet-lit rounded-[20px] px-4 py-3.5 text-[14px] leading-relaxed">
+      <p className="font-medium text-text">{busy ? 'Mochi is resting for today' : guest ? 'That’s today’s 3 free messages' : 'That’s all 15 messages for today'}</p>
+      <p className="mt-1 text-soft">
+        {busy
+          ? 'So many people practiced today that Mochi hit its daily budget. Everything else still works, and Mochi is back tomorrow.'
+          : guest
+            ? 'Sign in free for 15 a day, and your progress on every device. Lessons, drills and grading never count.'
+            : 'Mochi is back tomorrow. Lessons, drills, grading and the mock test keep working in the meantime.'}
+      </p>
+      {guest ? <a href="/signin?mode=signup" className="btn btn-primary btn-xs mt-3 inline-flex">Sign in free</a> : !busy ? <a href="/plans" className="btn btn-xs mt-3 inline-flex">See the plans</a> : null}
+    </div>
+  );
+}
+
+/** A quiet count under the message box, only when messages are counted. */
+function Left() {
+  const a = useLive().allowance;
+  if (!a || a.limit === null || a.left === null) return null;
+  return (
+    <p className="mt-2 px-2 text-[12.5px] text-mute" aria-live="polite">
+      {a.left === 0 ? 'No messages left today' : `${a.left} of ${a.limit} messages left today`}
+      {a.plan === 'guest' ? <> · <a href="/signin?mode=signup" className="text-soft underline decoration-line underline-offset-4 hover:text-text">sign in for {15}</a></> : null}
+    </p>
+  );
 }
 
 const outside = (el: HTMLElement | null, e: { clientX: number; clientY: number }) => {

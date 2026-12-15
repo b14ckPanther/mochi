@@ -634,3 +634,7 @@ aside[data-home='true'] .spill { opacity: 0; }
 .lp-nav a, .lp-nav button { white-space: nowrap; }
 .lp[data-layout='phone'] .lp-nav-wide { display: none; }
 .lp[data-layout='phone'] .lp-nav { gap: 16px; }
+
+/* moving to the next lesson stage scrolls it in with room above, so its title is never under the top edge */
+section[id^='st'] { scroll-margin-top: 40px; }
+@media (max-width: 1023px) { section[id^='st'] { scroll-margin-top: calc(76px + env(safe-area-inset-top)); } }
