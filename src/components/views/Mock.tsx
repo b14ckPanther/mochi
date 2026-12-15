@@ -5,7 +5,7 @@ import { grade, score, type RunResult } from '@/lib/python';
 import { setState, useAppState } from '@/lib/store';
 import { react } from '@/lib/teacher';
 import CodeEditor from '../CodeEditor';
-import { jsStub, LANGS, langInfo, type Lang } from '@/lib/lang';
+import { jsStub, LANGS, langInfo, SOON, type Lang } from '@/lib/lang';
 import Results from '../Results';
 import { Btn, H1, Html, Kicker } from '../ui';
 import { confirmUI } from '../Confirm';
@@ -64,6 +64,7 @@ export default function Mock() {
       <div className="mt-6 mb-2 flex items-center gap-2 text-[13px] text-mute">
         <select aria-label="Language" value={lang} onChange={(e) => setState((x) => { x.lang = e.target.value as Lang; })} className="cursor-pointer rounded-full border border-line bg-transparent px-2.5 py-0.5 text-[13px] text-soft outline-none transition hover:border-accent hover:text-text focus:border-accent max-lg:text-[16px]">
           {LANGS.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+          {SOON.map((n) => <option key={n} disabled>{n} (coming soon)</option>)}
         </select>
         <span>Pick the language you’ll use in the real test.</span>
       </div>

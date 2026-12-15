@@ -8,6 +8,8 @@ export const LANGS: { id: Lang; label: string; monaco: string; fence: string }[]
   { id: 'python', label: 'Python 3', monaco: 'python', fence: 'python' },
   { id: 'javascript', label: 'JavaScript', monaco: 'javascript', fence: 'javascript' },
 ];
+/** shown in the picker, greyed out, until they can be graded */
+export const SOON = ['Java', 'C++'];
 export const langInfo = (l: Lang) => LANGS.find((x) => x.id === l) ?? LANGS[0];
 
 /** count_shipment_pairs → countShipmentPairs, the way JavaScript names functions */
