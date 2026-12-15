@@ -20,6 +20,7 @@ function betterItem(a: ItemState, b: ItemState): ItemState {
     explain: win.explain.trim() ? win.explain : lose.explain,
     approach: win.approach.trim() ? win.approach : lose.approach,
     code: win.code ?? lose.code,
+    codeJs: win.codeJs ?? lose.codeJs ?? null,
   };
 }
 

@@ -5,6 +5,7 @@ import { grade, score, type RunResult } from '@/lib/python';
 import { setState, useAppState } from '@/lib/store';
 import { react } from '@/lib/teacher';
 import CodeEditor from '../CodeEditor';
+import { jsStub, LANGS, langInfo, type Lang } from '@/lib/lang';
 import Results from '../Results';
 import { Btn, H1, Html, Kicker } from '../ui';
 import { confirmUI } from '../Confirm';
@@ -49,6 +50,9 @@ export default function Mock() {
   );
   const left = Math.max(0, LIMIT - Math.floor((now - m.t0) / 1000));
   const l: L = LESSONS.find((x: L) => x.id === m.ids[m.cur]);
+  const lang: Lang = s.lang ?? 'python';
+  const key = lang === 'javascript' ? `${l.id}:js` : l.id;
+  const stub = lang === 'javascript' ? jsStub(l.stub) : l.stub;
   if (left === 0) setTimeout(finish, 0);
   return (
     <div className="pb-32">
@@ -57,10 +61,16 @@ export default function Mock() {
         <div className={`font-display text-[52px] font-extrabold leading-none tracking-[-0.04em] tabular-nums ${left < 600 ? 'lit' : 'text-text'}`}>{String(Math.floor(left / 60)).padStart(2, '0')}:{String(left % 60).padStart(2, '0')}</div>
       </div>
       <div className="sheet-lit p-7 max-sm:p-5"><Html html={l.statement} className="text-[15.5px]" /></div>
-      <div className="mt-6"><CodeEditor value={m.code[l.id] ?? l.stub} onChange={(v) => setState((x) => { x.mock!.code[l.id] = v; })} height={400} /></div>
+      <div className="mt-6 mb-2 flex items-center gap-2 text-[13px] text-mute">
+        <select aria-label="Language" value={lang} onChange={(e) => setState((x) => { x.lang = e.target.value as Lang; })} className="cursor-pointer rounded-full border border-line bg-transparent px-2.5 py-0.5 text-[13px] text-soft outline-none transition hover:border-accent hover:text-text focus:border-accent max-lg:text-[16px]">
+          {LANGS.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+        </select>
+        <span>Pick the language you’ll use in the real test.</span>
+      </div>
+      <div><CodeEditor value={m.code[key] ?? stub} language={langInfo(lang).monaco} onChange={(v) => setState((x) => { x.mock!.code[key] = v; })} height={400} /></div>
       <div className="mt-4 flex flex-wrap gap-2">
-        <Btn disabled={busy} onClick={async () => { setBusy(true); setRes(await grade(l, m.code[l.id] ?? l.stub, true)); setBusy(false); }}>Run samples</Btn>
-        <Btn tone="primary" disabled={busy} onClick={async () => { setBusy(true); const r = await grade(l, m.code[l.id] ?? l.stub, false); setRes(r); setBusy(false); const sc = score(r); setState((x) => { x.mock!.res[l.id] = sc; }); }}>Submit</Btn>
+        <Btn disabled={busy} onClick={async () => { setBusy(true); setRes(await grade(l, m.code[key] ?? stub, true, lang)); setBusy(false); }}>Run samples</Btn>
+        <Btn tone="primary" disabled={busy} onClick={async () => { setBusy(true); const r = await grade(l, m.code[key] ?? stub, false, lang); setRes(r); setBusy(false); const sc = score(r); setState((x) => { x.mock!.res[l.id] = sc; }); }}>Submit</Btn>
         <Btn tone="ghost" onClick={async () => { if (await confirmUI('Finish the mock now?', 'Finish', 'Keep going')) finish(); }}>Finish</Btn>
       </div>
       <Results r={res} />

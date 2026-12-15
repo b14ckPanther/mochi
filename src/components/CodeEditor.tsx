@@ -30,6 +30,8 @@ export type EditorHandle = {
 
 type Props = {
   value: string;
+  /** Monaco's language id */
+  language?: string;
   onChange: (v: string) => void;
   onExplain?: (selection: string) => void;
   height?: number | string;
@@ -60,7 +62,7 @@ function defineTheme(m: Monaco) {
   });
 }
 
-const CodeEditor = forwardRef<EditorHandle, Props>(function CodeEditor({ value, onChange, onExplain, height = 380, readOnly }, ref) {
+const CodeEditor = forwardRef<EditorHandle, Props>(function CodeEditor({ value, onChange, onExplain, height = 380, readOnly, language = 'python' }, ref) {
   const ed = useRef<Ed | null>(null);
   const mon = useRef<Monaco | null>(null);
   const userModel = useRef<ReturnType<Monaco['editor']['createModel']> | null>(null);
@@ -208,7 +210,7 @@ const CodeEditor = forwardRef<EditorHandle, Props>(function CodeEditor({ value, 
     <div ref={wrap} className="well well-edge relative overflow-hidden rounded-[20px]">
       <Editor
         height={phone ? 'clamp(300px, 54dvh, 460px)' : height}
-        defaultLanguage="python"
+        language={language}
         value={value}
         onChange={(v) => { if (!demo) onChange(v ?? ''); }}
         onMount={onMount}

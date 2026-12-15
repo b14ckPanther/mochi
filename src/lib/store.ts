@@ -3,6 +3,8 @@ import { useSyncExternalStore } from 'react';
 
 export type ItemState = {
   stage: number; hints: number; code: string | null; approach: string; explain: string;
+  /** the same problem answered in JavaScript, kept apart from the Python answer */
+  codeJs?: string | null;
   t0: number | null; snooze: number; quiz: number | null;
   best: { pass: number; total: number } | null;
   lastRun: { only: boolean; text: string; pass: number; total: number } | null;
@@ -14,6 +16,8 @@ export type State = {
   mock: null | { ids: string[]; t0: number; code: Record<string, string>; res: Record<string, { pass: number; total: number }>; cur: number };
   free: { problem: string; approach: string; code: string; out: string };
   model: string; pets: number; profile: string; roam: boolean;
+  /** the language the learner answers in */
+  lang?: 'python' | 'javascript';
   review: Record<string, { box: number; due: number }>; ach: string[]; streak: number; streakBest: number; fullSubmits: number; perfectNoHint: number; lastSeen: number; lastLevel: number;
 };
 const KEY = 'oa-tutor-v1';
