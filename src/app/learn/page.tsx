@@ -28,6 +28,10 @@ import { OwnKey } from '@/components/views/OwnKey';
 import { ProgressSync } from '@/components/Account';
 import { course } from '@/lib/course';
 import MobileNav from '@/components/MobileNav';
+import { afterFirstFrame } from '@/lib/firstFrame';
+
+// start fetching the 3D teacher while the page is still starting up, not after
+if (typeof window !== 'undefined') void import('@/components/teacher/TeacherScene');
 
 export default function Page() {
   const s = useAppState();
@@ -41,7 +45,11 @@ export default function Page() {
     }
   }, []);
   useEffect(() => {
-    setMounted(true); bootPython(); afterProgress();
+    // Python's engine is about 5 MB. Opening a problem starts it at once (the workbench asks for it);
+    // otherwise it waits until Mochi is on screen, and on Data Saver it waits for a problem.
+    setMounted(true); afterProgress();
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    if (!saveData) afterFirstFrame(bootPython);
     const seen = () => setState((x) => { x.lastSeen = Date.now(); }); const t = setInterval(seen, 60000); window.addEventListener('beforeunload', seen);
     const stopSleep = watchSleep();
     const u = () => unlockAudio();
