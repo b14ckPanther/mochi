@@ -45,16 +45,16 @@ function defineTheme(m: Monaco) {
       { token: 'keyword', foreground: 'e79b7f' },
       { token: 'string', foreground: 'c9c2a8' },
       { token: 'number', foreground: 'd9b38c' },
-      { token: 'identifier', foreground: 'ecebe6' },
+      { token: 'identifier', foreground: 'f2e9dd' },
       { token: 'type', foreground: 'd6d2c4' },
       { token: 'delimiter', foreground: '8b8a85' },
     ],
     colors: {
-      'editor.background': '#0e0e0f', 'editor.foreground': '#ecebe6', 'editorLineNumber.foreground': '#3c3b38',
-      'editorLineNumber.activeForeground': '#8b8a85', 'editor.lineHighlightBackground': '#141415', 'editor.lineHighlightBorder': '#00000000',
-      'editorCursor.foreground': '#ecebe6', 'editor.selectionBackground': '#d977573d', 'editor.inactiveSelectionBackground': '#d9775722',
-      'editorIndentGuide.background1': '#1c1c1e', 'editorIndentGuide.activeBackground1': '#2e2e31', 'editorWidget.background': '#141415',
-      'editorWidget.border': '#232325', 'editorSuggestWidget.selectedBackground': '#232325', 'scrollbarSlider.background': '#2a2a2d80',
+      'editor.background': '#080809', 'editor.foreground': '#f2e9dd', 'editorLineNumber.foreground': '#3d3935',
+      'editorLineNumber.activeForeground': '#ffa45e', 'editor.lineHighlightBackground': '#12110f', 'editor.lineHighlightBorder': '#00000000',
+      'editorCursor.foreground': '#ffa45e', 'editor.selectionBackground': '#d977573d', 'editor.inactiveSelectionBackground': '#d9775722',
+      'editorIndentGuide.background1': '#1b1a18', 'editorIndentGuide.activeBackground1': '#2f2c29', 'editorWidget.background': '#151413',
+      'editorWidget.border': '#262422', 'editorSuggestWidget.selectedBackground': '#262422', 'scrollbarSlider.background': '#2c2a2780',
     },
   });
 }
@@ -202,7 +202,7 @@ const CodeEditor = forwardRef<EditorHandle, Props>(function CodeEditor({ value, 
   useEffect(() => () => { demoModel.current?.dispose(); }, []);
 
   return (
-    <div ref={wrap} className="relative rounded-2xl border border-line overflow-hidden bg-[#0e0e0f]">
+    <div ref={wrap} className="well well-edge relative overflow-hidden rounded-[20px]">
       <Editor
         height={height}
         defaultLanguage="python"
@@ -223,7 +223,7 @@ const CodeEditor = forwardRef<EditorHandle, Props>(function CodeEditor({ value, 
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => { onExplain(sel.text); setSel(null); }}
           style={{ top: sel.top, left: Math.max(56, sel.left) }}
-          className="rise absolute z-10 rounded-lg bg-accent px-3 py-1.5 text-[13px] font-medium text-[#1a0d08] shadow-[0_10px_30px_rgba(0,0,0,.5)] cursor-pointer"
+          className="rise btn btn-primary btn-xs absolute z-10"
         >
           Explain this part
         </button>

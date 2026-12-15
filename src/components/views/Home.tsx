@@ -56,54 +56,55 @@ export default function Home() {
   };
 
   return (
-    <div className="pb-24">
-      <div className="grid grid-cols-[minmax(0,1fr)_400px] items-center gap-6">
-        <div>
-          <div className="mb-4 text-[12px] uppercase tracking-[0.18em] text-mute">Online assessment training</div>
-          <h1 className="max-w-[760px] font-display text-[60px] font-extrabold leading-[0.98] tracking-[-0.025em]"
-            {...hover('That line took me three tries to write.', 'laugh')}>Rebuild the muscle.<br /><span className="text-accent">One pattern</span> at a time.</h1>
-          <p className="mt-6 max-w-[580px] text-[17.5px] leading-relaxed text-text/80">Ten patterns that coding assessments at companies like Amazon lean on, taught in the order that makes them click. Every problem is graded the way the real test grades you: visible samples, hidden tests, and a large input that fails slow code.</p>
-          <div className="mt-9 flex gap-3">
-            <span {...hover(drills < 10 ? 'Yes. Warm hands first.' : `Lesson ${next.n}. I already like it.`, 'celebrate')}>
-              {drills < 10 ? <Btn tone="primary" onClick={() => go('drills')}>{drills ? 'Continue the Python refresh' : 'Start with the Python refresh'}</Btn>
-                : <Btn tone="primary" onClick={() => go(next.id)}>Continue · Lesson {next.n}</Btn>}
-            </span>
-            <span {...hover(drills < 10 ? 'Skipping the warm-up? Bold. I respect it. A bit.' : 'Pick any. They all build on each other.', drills < 10 ? 'nervous' : 'encourage')}>
-              <Btn onClick={() => go(next.id)}>{drills < 10 ? 'Skip to the lessons' : 'All lessons'}</Btn>
-            </span>
-          </div>
-          <button onClick={() => go('progress')} {...hover(c.pct ? `${c.pct}%. I keep count so you don't have to.` : 'Zero percent. The best number to start from.', 'encourage')}
-            className="mt-8 flex items-center gap-3 text-[13.5px] text-mute hover:text-text cursor-pointer">
-            <span className="h-[4px] w-40 overflow-hidden rounded-full bg-line"><span className="block h-full bg-accent transition-all duration-700" style={{ width: `${c.pct}%` }} /></span>
-            {c.pct}% complete · see progress
-          </button>
-        </div>
-        <div className="relative h-[440px]">
-          <div className="pointer-events-none absolute inset-x-6 bottom-8 h-24 rounded-[50%] bg-accent/10 blur-2xl" />
-          <div key={bubble} className="absolute left-1/2 top-0 z-10 w-[300px] -translate-x-1/2 animate-[bubble_.35s_ease-out] rounded-2xl border border-line bg-panel/95 px-4 py-3 text-[14px] leading-relaxed text-text shadow-[0_20px_50px_-20px_rgba(0,0,0,0.8)]">
+    <div className="pb-16">
+      <section className="relative">
+        <div className="relative h-[clamp(320px,44vh,420px)]">
+          <div className="pointer-events-none absolute bottom-0 right-0 h-full w-[min(620px,80%)] bg-[radial-gradient(45%_50%_at_60%_62%,rgb(255_150_80/0.13),transparent_72%)]" />
+          <div key={bubble} className="speech speech-to-right absolute bottom-[40%] left-0 z-10 w-[min(300px,44%)] origin-bottom-right animate-[home-say_.45s_var(--ease-glow)] @max-[560px]:bottom-auto @max-[560px]:top-0 @max-[560px]:w-[min(320px,100%)]">
             {bubble}
-            <span className="absolute -bottom-[7px] left-1/2 h-3 w-3 -translate-x-1/2 rotate-45 border-b border-r border-line bg-panel" />
           </div>
-          <Scene mood={mood} onPet={onPet} level={c.pct >= 100 ? 10 : Math.max(1, Math.ceil(c.pct / 10))} className="absolute inset-x-0 bottom-0 top-16" />
+          <div className="absolute inset-y-0 right-0 w-[min(460px,60%)] @max-[560px]:top-16 @max-[560px]:w-[80%]"><Scene mood={mood} onPet={onPet} level={c.pct >= 100 ? 10 : Math.max(1, Math.ceil(c.pct / 10))} /></div>
         </div>
-      </div>
+        <h1 className="t-hero relative -mt-6" {...hover('That line took me three tries to write.', 'laugh')}>Rebuild the muscle.<br />One pattern at a time.</h1>
+        <p className="t-lead mt-7 max-w-[600px]">Ten patterns that coding assessments at companies like Amazon lean on, taught in the order that makes them click. Every problem is graded the way the real test grades you: visible samples, hidden tests, and a large input that fails slow code.</p>
+        <div className="mt-9 flex flex-wrap items-center gap-3">
+          <span {...hover(drills < 10 ? 'Yes. Warm hands first.' : `Lesson ${next.n}. I already like it.`, 'celebrate')}>
+            {drills < 10 ? <Btn tone="primary" onClick={() => go('drills')}>{drills ? 'Continue the Python refresh' : 'Start with the Python refresh'}</Btn>
+              : <Btn tone="primary" onClick={() => go(next.id)}>Continue · Lesson {next.n}</Btn>}
+          </span>
+          <span {...hover(drills < 10 ? 'Skipping the warm-up? Bold. I respect it. A bit.' : 'Pick any. They all build on each other.', drills < 10 ? 'nervous' : 'encourage')}>
+            <Btn onClick={() => go(next.id)}>{drills < 10 ? 'Skip to the lessons' : 'All lessons'}</Btn>
+          </span>
+        </div>
+        <button onClick={() => go('progress')} {...hover(c.pct ? `${c.pct}%. I keep count so you don't have to.` : 'Zero percent. The best number to start from.', 'encourage')}
+          className="group mt-9 flex items-center gap-4 rounded-full text-[14px] text-mute transition hover:text-text cursor-pointer">
+          <span className="meter w-44"><i style={{ width: `${Math.max(c.pct, 1.5)}%` }} /></span>
+          <span><span className="t-num text-text">{c.pct}%</span> complete · see progress</span>
+        </button>
+      </section>
 
-      <div className="mt-20 grid max-w-[900px] grid-cols-3 gap-px overflow-hidden rounded-2xl border border-line bg-line">
+      <section className="mt-28 grid gap-x-10 gap-y-10 @min-[640px]:grid-cols-3">
         {[['Write it in any language', 'Pseudocode, English, Hebrew or Arabic. Mochi judges the idea first, then helps you turn it into Python.'],
           ['Watch it typed out', 'Stuck for real? Mochi types the solution into your editor, a few lines at a time, explaining each step.'],
-          ['See your code think', 'Step through your own code line by line and watch every variable change.']].map(([t, d]) => (
-          <div key={t} className="bg-panel p-6 transition hover:bg-raise" {...hover(t === 'Write it in any language' ? 'Arabic, Hebrew, pseudocode, emojis. Fine, not emojis.' : t === 'Watch it typed out' ? 'I type. You watch. Then you type it again from memory.' : 'Like an X-ray for your loops.', 'pointing')}><div className="mb-2 font-medium">{t}</div><p className="text-[14px] leading-relaxed text-mute">{d}</p></div>))}
+          ['See your code think', 'Step through your own code line by line and watch every variable change.']].map(([t, d], i) => (
+          <div key={t} className="group relative border-t border-line pt-6" {...hover(t === 'Write it in any language' ? 'Arabic, Hebrew, pseudocode, emojis. Fine, not emojis.' : t === 'Watch it typed out' ? 'I type. You watch. Then you type it again from memory.' : 'Like an X-ray for your loops.', 'pointing')}>
+            <span className="absolute -top-px left-0 h-px w-0 bg-gradient-to-r from-hot to-transparent shadow-[0_0_10px_rgb(255_140_70/0.8)] transition-[width] duration-700 ease-glow group-hover:w-full" />
+            <div className="t-num text-[13px] text-faint transition-colors group-hover:text-hot">0{i + 1}</div>
+            <div className="mt-3 font-display text-[22px] font-extrabold leading-[1.08] tracking-[-0.02em]">{t}</div>
+            <p className="mt-3 text-[14.5px] leading-relaxed text-mute">{d}</p>
+          </div>))}
+      </section>
+
+      <h2 className="t-section mb-6 mt-28">A six-day path</h2>
+      <div className="rows max-w-[780px]">
+        {PLAN.map(([d, t]) => <div key={d} className="grid grid-cols-[84px_1fr] items-baseline gap-6 py-[18px]"><span className="t-num text-[13.5px] text-mute">{d}</span><span className="text-[16px] leading-relaxed text-soft">{t}</span></div>)}
       </div>
 
-      <h2 className="mb-5 mt-20 font-display text-[24px] font-bold">A six-day path</h2>
-      <div className="max-w-[760px] divide-y divide-line border-y border-line">
-        {PLAN.map(([d, t]) => <div key={d} className="flex gap-8 py-4 text-[15px]"><span className="w-16 shrink-0 font-mono text-mute">{d}</span><span>{t}</span></div>)}
-      </div>
-      <h2 className="mb-3 mt-20 font-display text-[24px] font-bold">About you <span className="font-sans text-[14px] font-normal text-mute">· optional</span></h2>
-      <p className="mb-3 max-w-[640px] text-[14.5px] text-mute">A few lines so Mochi can teach you, not a generic student: your name, pronouns, what you've built, what feels rusty. It stays in this browser.</p>
+      <h2 className="t-section mb-3 mt-28">About you <span className="font-sans text-[15px] font-normal tracking-normal text-mute">· optional</span></h2>
+      <p className="mb-5 max-w-[620px] text-[15px] leading-relaxed text-mute">A few lines so Mochi can teach you, not a generic student: your name, pronouns, what you've built, what feels rusty. It stays in this browser.</p>
       <textarea onFocus={() => react('Taking notes. Tell me what feels rusty.', 'thinking')} onBlur={calm} value={s.profile} onChange={(e) => setState((x) => { x.profile = e.target.value; })} rows={4} placeholder="e.g. I'm Dana (she/her). I build web apps in TypeScript, but I haven't written algorithms by hand in a while."
-        className="w-full max-w-[760px] rounded-2xl border border-line bg-[#0e0e0f] px-5 py-4 text-[15px] leading-relaxed outline-none placeholder:text-faint focus:border-[#3a3a3d]" />
-      <p className="mt-10 max-w-[640px] text-[13.5px] leading-relaxed text-mute">A note on honesty: the real assessment questions are confidential and change over time, so nobody can promise the exact ones. These problems are original, built on the patterns the assessment actually uses, in the same style and with the same kind of grading.</p>
+        className="field max-w-[780px] px-5 py-4" />
+      <p className="mt-12 max-w-[620px] text-[13.5px] leading-relaxed text-mute">A note on honesty: the real assessment questions are confidential and change over time, so nobody can promise the exact ones. These problems are original, built on the patterns the assessment actually uses, in the same style and with the same kind of grading.</p>
     </div>
   );
 }

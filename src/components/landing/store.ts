@@ -24,10 +24,11 @@ export const lp = {
   asleep: false,
   level: 3,
   /**
-   * The chase in the maker section: while it is on, Mochi stands where `x` says (a share of the
-   * screen's width), hops there when `x` changes, looks toward `look` and feels `mood`.
+   * The sneeze in the maker section. The page sets `at` (performance.now()) to ask for one; the
+   * stage plays it and writes back `tau` (0..1 while it runs, -1 otherwise) and `landed` (the
+   * moment of the ACHOO, when the name should fly out).
    */
-  chase: { on: false, x: 0.74, look: 0, mood: null as TeacherMood | null },
+  flip: { at: 0, tau: -1, landed: 0 },
   /** when the visitor pressed a way into the app (performance.now()), or 0 */
   exit: 0,
 
@@ -69,6 +70,6 @@ export function resetStore(): void {
   lp.snoring = false;
   lp.level = 3;
   lp.exit = 0;
-  lp.chase = { on: false, x: 0.74, look: 0, mood: null };
+  lp.flip = { at: 0, tau: -1, landed: 0 };
   lp.did = { pet: false, poke: 0, drag: false, sleep: false };
 }

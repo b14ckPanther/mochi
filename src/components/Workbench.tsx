@@ -58,8 +58,8 @@ export default function Workbench({ g, stateId, stub, title, isLesson = false, t
   return (
     <div>
       {soft && (
-        <div className="rise mb-4 flex gap-4 rounded-2xl border border-accent/35 bg-[#151110] px-5 py-4 text-[14.5px] leading-relaxed">
-          <div className="mt-1 h-2 w-2 shrink-0 rounded-full bg-accent" />
+        <div className="rise sheet-lit mb-5 flex gap-4 px-5 py-4 text-[14.5px] leading-relaxed">
+          <span className="glow-dot mt-2" />
           <div>
             <p className="mb-3">{min >= 30
               ? `You've given this a real ${min} minutes. That's effort, not failure. You're rebuilding a skill you haven't used by hand in a while, so it takes longer at first. The step-by-step walkthrough is open now. Watching it, then writing it yourself tomorrow, is a completely good way to learn.`
@@ -73,18 +73,18 @@ export default function Workbench({ g, stateId, stub, title, isLesson = false, t
         </div>
       )}
       {board.ui}
-      <div className="mb-2 flex items-center justify-between text-[12.5px] text-mute">
-        <span>Python 3 · select any part of your code and Mochi will explain it</span>
-        {timer && <span className="font-mono text-[13px]">no rush · {String(min).padStart(2, '0')}:{String(sec % 60).padStart(2, '0')}</span>}
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[13px] text-mute">
+        <span className="flex items-center gap-2.5"><span className={`h-1.5 w-1.5 rounded-full ${running ? 'glow-dot !h-1.5 !w-1.5' : ready ? 'bg-good shadow-[0_0_8px_rgb(159_201_154/0.6)]' : 'pulse bg-faint'}`} /><span className="text-soft">Python 3</span><span className="max-sm:hidden">· select any part of your code and Mochi will explain it</span></span>
+        {timer && <span className="t-num text-[13px]">no rush · <span className="text-soft">{String(min).padStart(2, '0')}:{String(sec % 60).padStart(2, '0')}</span></span>}
       </div>
       <CodeEditor ref={ed} value={code} onChange={(v) => updItem(stateId, (x) => { x.code = v; })}
         onExplain={(sel) => askT(`Explain what this part of my code does and how it works, line by line, in simple words. If there's a problem in it, point it out but let me fix it.\n\`\`\`python\n${sel}\n\`\`\``, `Explain this part:\n${sel.length > 140 ? sel.slice(0, 140) + '…' : sel}`)} />
-      <div className="mt-3 flex flex-wrap items-center gap-2">
+      <div className="mt-4 flex flex-wrap items-center gap-2">
         <Btn onClick={() => { run(true); }} disabled={running || board.active}>Run samples</Btn>
         <Btn tone="primary" onClick={() => { run(false); }} disabled={running || board.active}>Submit</Btn>
         <Btn onClick={stepThrough} disabled={running || board.active}>Step through my code</Btn>
         <Btn tone="ghost" onClick={async () => { if (await confirmUI('Reset to the starting code? Your current code will be lost.', 'Reset')) updItem(stateId, (x) => { x.code = stub; }); }}>Reset</Btn>
-        <span className="ml-auto text-[12.5px] text-mute">{running ? 'Running…' : ready ? 'Python ready' : 'Loading Python…'}</span>
+        <span className={`ml-auto text-[13px] ${running ? 'pulse text-hot' : 'text-mute'}`}>{running ? 'Running…' : ready ? 'Python ready' : 'Loading Python…'}</span>
       </div>
       {tr && <StepThrough tr={tr} code={code} call={`${g.id}${g.samples[0]}`} editor={ed} onAsk={askT} onClose={() => setTr(null)} />}
       <Results r={res} />

@@ -8,9 +8,9 @@ function mermaid() {
     m.default.initialize({
       startOnLoad: false, securityLevel: 'strict', theme: 'base', fontFamily: 'Ubuntu, system-ui, sans-serif',
       themeVariables: {
-        background: 'transparent', primaryColor: '#1d1a1b', primaryBorderColor: '#d97757', primaryTextColor: '#efe7df',
+        background: 'transparent', primaryColor: '#1d1917', primaryBorderColor: '#d97757', primaryTextColor: '#f2e9dd',
         lineColor: '#bfb3a8', secondaryColor: '#17181a', tertiaryColor: '#141415', fontSize: '15px',
-        clusterBkg: '#121213', clusterBorder: '#34302f', edgeLabelBackground: '#0e0e0f', nodeTextColor: '#efe7df',
+        clusterBkg: '#121112', clusterBorder: '#34302f', edgeLabelBackground: '#080809', nodeTextColor: '#f2e9dd',
       },
       flowchart: { curve: 'basis', padding: 12, htmlLabels: false }, sequence: { useMaxWidth: true },
     });
@@ -67,10 +67,10 @@ export default function Drawing({ code, title }: { code: string; title?: string 
   }, [code]);
 
   return (
-    <figure className={`rise overflow-hidden rounded-2xl border border-line bg-[#0e0e0f] ${big ? 'fixed inset-6 z-[150] flex flex-col shadow-[0_40px_120px_rgba(0,0,0,.8)]' : ''}`}>
-      <figcaption className="flex items-center justify-between border-b border-line px-4 py-2 text-[12.5px] text-mute">
-        <span>{title || 'Mochi drew this'}</span>
-        <button onClick={() => setBig((b) => !b)} className="text-faint transition hover:text-text cursor-pointer">{big ? 'Close' : 'Enlarge'}</button>
+    <figure className={`rise well overflow-hidden ${big ? 'fixed inset-6 z-[150] flex flex-col !bg-[#0a0a0b] shadow-[0_40px_120px_rgba(0,0,0,.85)]' : ''}`}>
+      <figcaption className="flex items-center justify-between gap-3 border-b border-line px-4 py-2.5 text-[13px] text-soft">
+        <span className="flex min-w-0 items-center gap-2 truncate"><span className="glow-dot !h-1.5 !w-1.5" />{title || 'Mochi drew this'}</span>
+        <button onClick={() => setBig((b) => !b)} className="btn btn-ghost btn-xs !py-1">{big ? 'Close' : 'Enlarge'}</button>
       </figcaption>
       {err ? <pre className="whitespace-pre-wrap p-4 font-mono text-[12.5px] text-mute">{code}</pre>
         : <div ref={box} className={`mochi-drawing overflow-auto p-4 ${big ? 'flex-1 [&_svg]:max-h-full' : ''}`} role="img" aria-label={title || 'Diagram'} />}

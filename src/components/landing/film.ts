@@ -248,7 +248,7 @@ function keysFor(layout: Layout, aspect: number): Keys {
     };
   } else {
     // the page fills the width in the upper part of the screen, copy reads underneath
-    const wide = dW(10.7, 1, aspect);
+    const wide = dW(10.7, 1, aspect) * 0.8;
     const hero = shot(0, 0, 0, dH(TALL, cover.h), 5, 0, cover.cx, cover.cy);
     const portrait = shot(REST_X, MID, REST_Z, dH(TALL, 0.27), 6, 0, 0.5, 0.25);
     const X = -0.66;
@@ -257,16 +257,16 @@ function keysFor(layout: Layout, aspect: number): Keys {
       film: [
         { s: 0, shot: hero },
         { s: T.rise[0], shot: { ...hero, d: hero.d * 0.97 } },
-        { s: T.rise[1], shot: shot(X, 0, 3.3, wide, 54, 6, 0.5, 0.39) },
-        { s: 2.2, shot: shot(X, 0, 3.6, wide * 0.96, 52, 3, 0.5, 0.39) },
-        { s: 2.56, shot: shot(X, 0, 5.6, wide, 56, 8, 0.5, 0.39) },
-        { s: T.first[1], shot: shot(X, 0, 6.9, wide, 56, 4, 0.5, 0.39) },
-        { s: 3.6, shot: shot(X + 0.62, 0, 8.0, wide * 1.04, 60, -2, 0.5, 0.39) },
-        { s: 4.42, shot: shot(X + 0.62, 0, 8.1, wide * 1.02, 59, -1, 0.5, 0.39) },
-        { s: 4.9, shot: shot(X, 0, 6.2, wide, 57, 7, 0.5, 0.39) },
-        { s: T.second[1], shot: shot(X, 0, 7.6, wide, 56, 3, 0.5, 0.39) },
-        { s: 6.66, shot: shot(X + 0.62, 0, 8.0, wide * 1.04, 60, -2, 0.5, 0.39) },
-        { s: T.portrait[0], shot: shot(X + 0.62, 0, 8.1, wide * 1.02, 58, 0, 0.5, 0.39) },
+        { s: T.rise[1], shot: shot(X, 0, 3.3, wide, 54, 6, 0.5, 0.35) },
+        { s: 2.2, shot: shot(X, 0, 3.6, wide * 0.96, 52, 3, 0.5, 0.35) },
+        { s: 2.56, shot: shot(X, 0, 5.6, wide, 56, 8, 0.5, 0.35) },
+        { s: T.first[1], shot: shot(X, 0, 6.9, wide, 56, 4, 0.5, 0.35) },
+        { s: 3.6, shot: shot(X + 0.62, 0, 8.0, wide * 1.04, 60, -2, 0.5, 0.35) },
+        { s: 4.42, shot: shot(X + 0.62, 0, 8.1, wide * 1.02, 59, -1, 0.5, 0.35) },
+        { s: 4.9, shot: shot(X, 0, 6.2, wide, 57, 7, 0.5, 0.35) },
+        { s: T.second[1], shot: shot(X, 0, 7.6, wide, 56, 3, 0.5, 0.35) },
+        { s: 6.66, shot: shot(X + 0.62, 0, 8.0, wide * 1.04, 60, -2, 0.5, 0.35) },
+        { s: T.portrait[0], shot: shot(X + 0.62, 0, 8.1, wide * 1.02, 58, 0, 0.5, 0.35) },
         { s: T.portrait[1], shot: portrait },
         { s: FILM_LEN, shot: { ...portrait, d: portrait.d * 0.96 } },
       ],

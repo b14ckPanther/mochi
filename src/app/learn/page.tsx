@@ -61,15 +61,16 @@ export default function Page() {
     onReview={(id, knew) => { play(knew ? 'pass' : 'card'); setState((x) => { const b = knew ? Math.min(5, (x.review[id]?.box || 1) + 1) : 1; x.review[id] = { box: b, due: nextDue(b, Date.now()) }; }); }} />;
   else body = <Home />;
   return (
-    <>
+    <div className="app">
       <Rail />
-      <main key={v} className="rise ml-[256px] mr-[420px] min-h-screen px-14 pt-14"><div className="mx-auto max-w-[980px]">{body}
+      <main key={v} className="view-in app-main"><div className="app-col">{body}
           <Footer /></div></main>
       <TeacherPanel />
       <ConfirmHost />
       <Entrance />
       <Pwa />
       <GameLayer />
-    </>
+      <div className="app-grain" aria-hidden="true" />
+    </div>
   );
 }

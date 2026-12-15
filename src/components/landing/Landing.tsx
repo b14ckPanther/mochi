@@ -105,6 +105,8 @@ type Mode = 'wait' | 'live' | 'none';
 
 /** The way out, in milliseconds: the iris closes on the sprout, holds a beat, then shuts. */
 const EXIT = { close: 800, hold: 58, shut: [860, 1030], end: 1080, plain: 340 };
+/** on a phone the film runs on this share of the scroll it takes on a desk */
+const PHONE_PACE = 0.68;
 const SPROUT = 'M12 2.6v18.8M3.9 7.3l16.2 9.4M3.9 16.7l16.2-9.4';
 
 type Transition = { ready: Promise<void>; finished: Promise<void>; updateCallbackDone: Promise<void> };
@@ -119,6 +121,8 @@ export default function Landing() {
   modeRef.current = mode;
   const router = useRouter();
   const [soundOn, setSoundOn] = useState(true);
+  /** the browser lets no sound play until the visitor presses or types something */
+  const [armed, setArmed] = useState(false);
   useEffect(() => setSoundOn(!isMuted()), []);
   const toggleSound = () => {
     armSound();
@@ -273,6 +277,7 @@ export default function Landing() {
 
     let vw = 1;
     let vh = 1;
+    let pace = 1;
     let tops: number[] = [];
     let rowY: number[] = [];
     let wordX = 0;
@@ -286,6 +291,10 @@ export default function Landing() {
       vh = window.innerHeight;
       lp.layout = vw < 820 || vw / vh < 0.92 ? 'phone' : 'desk';
       el.dataset.layout = lp.layout;
+      // a phone plays the film on a shorter scroll: less thumb work between the moments
+      pace = lp.layout === 'phone' ? PHONE_PACE : 1;
+      const filmEl = el.querySelector<HTMLElement>('.lp-film');
+      if (filmEl) filmEl.style.height = `calc(${FILM_LEN + 1} * ${pace * 100}svh)`;
       const y = window.scrollY;
       tops = sections.map((node) => node.getBoundingClientRect().top + y);
       rowY = rows.map((node) => node.getBoundingClientRect().top + y + node.offsetHeight / 2);
@@ -326,6 +335,9 @@ export default function Landing() {
     // browsers allow no sound before a gesture: the first press or key opens the audio
     const arm = () => {
       armSound();
+      setArmed(true);
+      // a small chime, so it's clear the sound is now really on
+      if (!isMuted()) window.setTimeout(() => sound('hint', 0.4), 60);
       window.removeEventListener('pointerdown', arm);
       window.removeEventListener('keydown', arm);
     };
@@ -355,7 +367,7 @@ export default function Landing() {
       const y = window.scrollY;
 
       // ---- where the page is
-      let raw = clamp(y / vh, 0, FILM_LEN);
+      let raw = clamp(y / (vh * pace), 0, FILM_LEN);
       let past = 0;
       const mid = y + vh * 0.5;
       const edge = vh * 0.3;
@@ -380,7 +392,7 @@ export default function Landing() {
       el.classList.toggle('lp-scrolled', s > 0.3);
 
       // ---- the film is fixed while it plays, then leaves with the page
-      const gone = Math.max(0, y - FILM_LEN * vh);
+      const gone = Math.max(0, y - FILM_LEN * vh * pace);
       const hide = gone > vh * 1.05;
       front.style.transform = back.style.transform = gone > 0 ? `translate3d(0,${-gone}px,0)` : '';
       front.style.visibility = back.style.visibility = hide ? 'hidden' : '';
@@ -541,12 +553,12 @@ export default function Landing() {
           <span>Mochi</span>
         </Link>
         <nav className="lp-nav" aria-label="Site">
-          <button type="button" className="lp-sound" onClick={toggleSound} aria-pressed={soundOn} aria-label={soundOn ? 'Sound on' : 'Sound off'} title={soundOn ? 'Sound on' : 'Sound off'}>
+          <button type="button" className="lp-sound" data-waiting={soundOn && !armed} onClick={() => (armed ? toggleSound() : undefined)} aria-pressed={soundOn} aria-label={!soundOn ? 'Sound off' : armed ? 'Sound on' : 'Tap to hear the sound'} title={!soundOn ? 'Sound off' : armed ? 'Sound on' : 'Your browser waits for a tap before it plays sound'}>
             <svg viewBox="0 0 16 16" aria-hidden="true">
               <path d="M2.5 6v4h2.6L8.5 12.5v-9L5.1 6H2.5Z" />
               {soundOn ? <path d="M10.8 6.2a2.6 2.6 0 0 1 0 3.6M12.6 4.4a5.2 5.2 0 0 1 0 7.2" /> : <path d="M11 6.2l3 3.6M14 6.2l-3 3.6" />}
             </svg>
-            <span>{soundOn ? 'Sound on' : 'Sound off'}</span>
+            <span>{!soundOn ? 'Sound off' : armed ? 'Sound on' : 'Tap for sound'}</span>
           </button>
           <a className="lp-nav-src" href={SOURCE} target="_blank" rel="noopener noreferrer">
             Source
