@@ -151,7 +151,7 @@ export default function TeacherPanel() {
               <button onClick={() => setState((x) => { x.roam = false; })} className="btn btn-sm mt-4">Call Mochi back</button></div>
           </div>
         ) : (
-          <div className="absolute inset-x-0 bottom-0 h-[262px] w-full"
+          <div className="absolute inset-x-0 bottom-0 h-[min(100%,400px)] w-full"
             onPointerDownCapture={(e) => { if (e.button === 0) pull.current = { x: e.clientX, y: e.clientY }; }}
             onPointerMoveCapture={(e) => { const p = pull.current; if (!p) return; if (Math.hypot(e.clientX - p.x, e.clientY - p.y) > 26 && e.clientX < window.innerWidth - 300) { pull.current = null; pendingGrab.current = { x: e.clientX, y: e.clientY }; setState((x) => { x.roam = true; }); } }}
             onPointerUpCapture={() => { pull.current = null; }}>
