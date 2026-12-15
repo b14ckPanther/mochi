@@ -6,7 +6,7 @@ import StepThrough from './StepThrough';
 import { useBoard } from './Board';
 import { bootPython, grade, onReady, score, summary, trace, type Gradable, type RunResult, type Trace } from '@/lib/python';
 import { item, setState, updItem, useAppState } from '@/lib/store';
-import { jsStub, LANGS, langInfo, type Lang } from '@/lib/lang';
+import { jsStub, LANGS, langInfo, SOON, type Lang } from '@/lib/lang';
 import { ask, react } from '@/lib/teacher';
 import { play } from '@/lib/sfx';
 import { recordSubmit } from '@/lib/progress';
@@ -84,6 +84,7 @@ export default function Workbench({ g, stateId, stub: pyStub, title, isLesson = 
         <span className="flex items-center gap-2.5"><span className={`h-1.5 w-1.5 rounded-full ${running ? 'glow-dot !h-1.5 !w-1.5' : ready ? 'bg-good shadow-[0_0_8px_rgb(159_201_154/0.6)]' : 'pulse bg-faint'}`} />{pickLang ? (
           <select aria-label="Language" value={lang} onChange={(e) => setState((x) => { x.lang = e.target.value as Lang; })} className="cursor-pointer rounded-full border border-line bg-transparent px-2.5 py-0.5 text-[13px] text-soft outline-none transition hover:border-accent hover:text-text focus:border-accent max-lg:text-[16px]">
             {LANGS.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
+            {SOON.map((n) => <option key={n} disabled>{n} (coming soon)</option>)}
           </select>
         ) : <span className="text-soft">{L.label}</span>}<span className="max-sm:hidden">· select any part of your code and Mochi will explain it</span></span>
         {timer && <span className="t-num text-[13px]">no rush · <span className="text-soft">{String(min).padStart(2, '0')}:{String(sec % 60).padStart(2, '0')}</span></span>}

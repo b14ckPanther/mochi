@@ -233,7 +233,7 @@ All four run in CI on every push, with a production build. The browser tests nee
 
 ## Roadmap
 
-- More languages for the code editor (Java and C++). They need a compiler in the browser or a judge on a server
+- Java and C++ (shown as coming soon in the language picker). They need a compiler in the browser or a judge on a server
 - More lessons: graphs, dynamic programming and intervals
 - Recorded sessions you can replay
 
