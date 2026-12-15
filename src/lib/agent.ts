@@ -22,7 +22,7 @@ export type FeedItem =
 type Block = { type: string; [k: string]: unknown };
 type Msg = { role: 'user' | 'assistant'; content: string | Block[] };
 /** solved: the code passed the full hidden suite, so Mochi wraps up and hands out no more tasks */
-type Session = { id: number; view: string; mode: 'guide' | 'solve'; msgs: Msg[]; feed: FeedItem[]; busy: boolean; waiting: boolean; error: string | null; solved: boolean };
+type Session = { id: number; view: string; mode: 'guide' | 'solve'; msgs: Msg[]; feed: FeedItem[]; busy: boolean; waiting: boolean; error: string | null; solved: boolean; draws: number };
 let session: Session | null = null;
 const subs = new Set<() => void>();
 const emit = () => subs.forEach((f) => f());
@@ -49,7 +49,12 @@ async function runTool(name: string, input: Record<string, unknown>): Promise<{ 
   switch (name) {
     case 'say': { push({ kind: 'say', text: String(input.text || '').replace(/^\s*\[mood:\w+\]\s*/, '') }); react((input.mood as Mood) || 'talking', 5000); return { text: 'said' }; }
     case 'point': { const lines = (input.lines as number[]) || []; ed?.agentMark(lines, String(input.note || '')); holdMood('pointing'); if (lines.length) { sparkFocus.line = Math.min(...lines); sparkFocus.until = Date.now() + 6000; } push({ kind: 'act', text: `Pointed at line${lines.length > 1 ? 's' : ''} ${lines.join(', ')}` }); return { text: 'highlighted' }; }
-    case 'draw': { const c = String(input.mermaid || '').trim(); if (!c) return { text: 'nothing to draw' }; push({ kind: 'draw', code: c, title: String(input.title || '') }); holdMood('pointing'); await new Promise((r) => setTimeout(r, 1600)); return { text: 'drawn. The learner can see it next to their code.' }; }
+    case 'draw': { const c = String(input.mermaid || '').trim(); if (!c) return { text: 'nothing to draw' };
+      // drawings are rare: one per turn, a few per session, none once it's solved
+      const no = session?.solved ? 'the problem is already solved' : drewThisTurn ? 'you already drew this turn' : (session?.draws ?? 0) >= MAX_DRAWS ? `you already drew ${MAX_DRAWS} times this session` : '';
+      if (no) return { text: `Not drawn: ${no}. Say it in words instead.` };
+      drewThisTurn = true; set({ draws: (session?.draws ?? 0) + 1 });
+      push({ kind: 'draw', code: c, title: String(input.title || '') }); holdMood('pointing'); await new Promise((r) => setTimeout(r, 1200)); return { text: 'drawn. The learner can see it in the panel.' }; }
     case 'clear_marks': { ed?.agentClearMarks(); return { text: 'cleared' }; }
     case 'write': { if (!ed) return { text: 'no editor' }; const at = Number(input.before_line) || 1; const c = String(input.code || '');
       push({ kind: 'act', text: `Typing ${c.split('\n').length} line${c.split('\n').length > 1 ? 's' : ''} at line ${at}` }); holdMood('pointing');
@@ -71,6 +76,8 @@ async function runTool(name: string, input: Record<string, unknown>): Promise<{ 
 }
 
 /* ---------- the loop ---------- */
+const MAX_DRAWS = 3;
+let drewThisTurn = false;
 const SOLVED_NOTE = 'ALL TESTS PASSED. The problem is fully solved. Wrap up now: one or two warm sentences of well done (you may name the complexity in a few words, and invite them to say it in the "Say it like in the interview" box). Then call stay_quiet. Do not call your_turn, do not draw, and give no new task.';
 let nextId = 1;
 const queued: string[] = [];
@@ -83,7 +90,7 @@ async function turn(userText: string) {
   const s0 = session; const sid = s0.id;
   if (s0.msgs.length > 46) { s0.msgs.length = 0; s0.msgs.push({ role: 'user', content: ctxBlock('We are continuing a live session that was getting long. Pick up from the current code. ' + userText) }); }
   else s0.msgs.push({ role: 'user', content: ctxBlock(userText) });
-  set({ busy: true, waiting: false, error: null }); holdMood('thinking');
+  set({ busy: true, waiting: false, error: null }); holdMood('thinking'); drewThisTurn = false;
   // the first call of the turn spends one message and hands back a pass for the rest of the turn
   let pass: string | undefined;
   for (let i = 0; i < 14 && alive(sid); i++) {
@@ -120,7 +127,7 @@ async function turn(userText: string) {
 }
 
 export function startSession(view: string, mode: 'guide' | 'solve') {
-  session = { id: nextId++, view, mode, msgs: [], feed: [], busy: false, waiting: false, error: null, solved: false };
+  session = { id: nextId++, view, mode, msgs: [], feed: [], busy: false, waiting: false, error: null, solved: false, draws: 0 };
   emit(); play('open'); startWatching();
   setState((x) => { x.roam = true; });
   turn(mode === 'guide'
