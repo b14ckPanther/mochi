@@ -84,7 +84,7 @@ export default function Home() {
       </section>
 
       <section className="mt-28 grid gap-x-10 gap-y-10 @min-[640px]:grid-cols-3">
-        {[['Write it in any language', 'Pseudocode, English, Hebrew or Arabic. Mochi judges the idea first, then helps you turn it into Python.'],
+        {[['Write it in any language', 'Pseudocode, English, Hebrew or Arabic. Mochi judges the idea first, then helps you turn it into Python or JavaScript.'],
           ['Watch it typed out', 'Stuck for real? Mochi types the solution into your editor, a few lines at a time, explaining each step.'],
           ['See your code think', 'Step through your own code line by line and watch every variable change.']].map(([t, d], i) => (
           <div key={t} className="group relative border-t border-line pt-6" {...hover(t === 'Write it in any language' ? 'Arabic, Hebrew, pseudocode, emojis. Fine, not emojis.' : t === 'Watch it typed out' ? 'I type. You watch. Then you type it again from memory.' : 'Like an X-ray for your loops.', 'pointing')}>
