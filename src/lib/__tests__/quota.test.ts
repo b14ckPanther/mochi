@@ -70,3 +70,4 @@ describe('turn passes', () => {
     expect(readTurnPass('a.notanumber.c', 'u:1', SECRET)).toBeNull();
   });
 });
+
