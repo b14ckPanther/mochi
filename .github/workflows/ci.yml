@@ -8,6 +8,14 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
+    # placeholders so sign-in renders its buttons in the browser tests; nothing here is a real secret
+    env:
+      BETTER_AUTH_SECRET: ci-only-placeholder-secret-not-used-anywhere-else
+      BETTER_AUTH_URL: http://localhost:4848
+      GOOGLE_CLIENT_ID: ci-placeholder
+      GOOGLE_CLIENT_SECRET: ci-placeholder
+      GITHUB_CLIENT_ID: ci-placeholder
+      GITHUB_CLIENT_SECRET: ci-placeholder
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -20,3 +28,11 @@ jobs:
       - run: pnpm test
       - run: python3 scripts/check_solutions.py
       - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-traces
+          path: test-results/
+          retention-days: 7
