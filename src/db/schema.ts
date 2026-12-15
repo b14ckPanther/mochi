@@ -53,3 +53,10 @@ export const progress = pgTable('progress', {
   data: jsonb('data').notNull(),
   savedAt: timestamp('saved_at').notNull(),
 });
+
+/* people who want to hear when Pro opens; the user id is set when they were signed in */
+export const waitlist = pgTable('waitlist', {
+  email: text('email').primaryKey(),
+  userId: text('user_id').references(() => user.id, { onDelete: 'set null' }),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+});
