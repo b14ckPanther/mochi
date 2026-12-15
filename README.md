@@ -222,9 +222,10 @@ The parts that took the most thought.
 pnpm typecheck                      # TypeScript, strict
 pnpm test                           # grading, course data, daily limits and progress merging
 python3 scripts/check_solutions.py  # reference solutions against brute force
+pnpm e2e                            # browser tests, desktop and phone
 ```
 
-All three run in CI on every push, with a production build.
+All four run in CI on every push, with a production build. The browser tests need no Claude key and no database: they answer those calls inside the browser, and grade real Python with Pyodide. They cover every public page, grading right and wrong code, asking Mochi, running out of messages, adding your own key, saving progress to an account, and the phone menu.
 
 ## Roadmap
 
