@@ -6,6 +6,9 @@ import { defineConfig, devices } from '@playwright/test';
  * Locally they reuse the dev server on :4848 if it's running; in CI they start the built app.
  */
 const CI = !!process.env.CI;
+// E2E_PORT lets a production build be tested next to a running dev server
+const PORT = process.env.E2E_PORT ?? '4848';
+const PROD = CI || !!process.env.E2E_PORT;
 const gl = { launchOptions: { args: ['--use-gl=angle', '--enable-unsafe-swiftshader'] } };
 
 export default defineConfig({
@@ -15,15 +18,15 @@ export default defineConfig({
   retries: CI ? 1 : 0,
   workers: CI ? 2 : 3,
   reporter: CI ? [['github'], ['list']] : 'list',
-  use: { baseURL: 'http://localhost:4848', trace: 'retain-on-failure' },
+  use: { baseURL: `http://localhost:${PORT}`, trace: 'retain-on-failure' },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 }, ...gl } },
     { name: 'phone', use: { ...devices['Pixel 7'], ...gl } },
   ],
   webServer: {
-    command: CI ? 'pnpm start' : 'pnpm dev',
-    url: 'http://localhost:4848',
-    reuseExistingServer: !CI,
+    command: PROD ? `pnpm exec next start -p ${PORT}` : 'pnpm dev',
+    url: `http://localhost:${PORT}`,
+    reuseExistingServer: !PROD,
     timeout: 120_000,
   },
 });
