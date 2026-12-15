@@ -335,7 +335,7 @@ body { min-height: 100vh; -webkit-font-smoothing: antialiased; }
 .lp[data-layout='phone'] .lp-also dl > div { grid-template-columns: 1fr; row-gap: 3px; padding: 12px 0; border-bottom: 1px solid var(--lp-line); }
 .lp[data-layout='phone'] .lp-also dt { text-align: left; }
 .lp[data-layout='phone'] .lp-maker { display: flex; align-items: flex-end; min-height: calc(68 * var(--lp-vh)); padding-top: calc(28 * var(--lp-vh)); padding-bottom: calc(5 * var(--lp-vh)); }
-.lp[data-layout='phone'] .lp-end { padding-top: calc(32 * var(--lp-vh)); }
+.lp[data-layout='phone'] .lp-end { min-height: calc(78 * var(--lp-vh)); padding-top: calc(30 * var(--lp-vh)); }
 
 /* ---- reduced motion: the film becomes a set of stills, nothing drifts */
 @media (prefers-reduced-motion: reduce) {

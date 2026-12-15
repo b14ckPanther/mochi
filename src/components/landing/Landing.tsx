@@ -14,7 +14,7 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Component, useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
-import { FILM_LEN, clamp, lerp, setCover, smooth, span } from './film';
+import { FILM_LEN, clamp, lerp, setCover, setEnd, smooth, span } from './film';
 import { isMuted, setMuted } from '@/lib/sfx';
 import LogoRail from './LogoRail';
 import Maker from './Maker';
@@ -337,6 +337,12 @@ export default function Landing() {
         const ink = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
         const perUnit = (ink * (lp.layout === 'phone' ? 1.16 : 0.9)) / 1.2;
         setCover((o.left + m.width / 2) / vw, (line - m.actualBoundingBoxAscent + perUnit * 0.035) / vh, (1.5 * perUnit) / vh);
+      }
+      // where the closing words will be once the page is scrolled to the bottom: Mochi stands just above them
+      const closing = el.querySelector<HTMLElement>('.lp-end h2');
+      if (closing) {
+        const fromTop = closing.getBoundingClientRect().top + y - (document.documentElement.scrollHeight - vh);
+        setEnd(clamp((fromTop - 26) / vh, 0.3, 0.85));
       }
     };
 

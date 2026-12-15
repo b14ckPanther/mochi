@@ -209,6 +209,14 @@ export function setCover(cx: number, feetY: number, tall: number): void {
   cache = null;
 }
 
+/** On a phone the last scene stands Mochi just above the closing words; the page measures where they are. */
+const end = { feet: 0.6 };
+export function setEnd(feetY: number): void {
+  if (Math.abs(feetY - end.feet) < 0.0005) return;
+  end.feet = feetY;
+  cache = null;
+}
+
 function keysFor(layout: Layout, aspect: number): Keys {
   if (cache && cache.layout === layout && Math.abs(cache.aspect - aspect) < 0.002) return cache.keys;
   let keys: Keys;
@@ -276,7 +284,7 @@ function keysFor(layout: Layout, aspect: number): Keys {
         shot(REST_X, MID, REST_Z, dH(TALL, 0.12), 8, 8, 0.86, 0.91),
         shot(REST_X, MID, REST_Z, dH(TALL, 0.12), 8, 8, 0.86, 1.25),
         shot(REST_X, 0, REST_Z, dH(TALL, 0.15), 4, 0, 0.7, 0.44),
-        shot(REST_X, MID, REST_Z, dH(TALL, 0.2), 5, 0, 0.5, 0.2),
+        shot(REST_X, 0, REST_Z, dH(TALL, 0.2), 5, 0, 0.5, end.feet),
       ],
     };
   }
