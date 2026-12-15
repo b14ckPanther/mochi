@@ -590,13 +590,9 @@ export default function Landing() {
             </a>
           </div>
           <p className="lp-note lp-in" style={{ ['--i' as string]: 3 }}>
-            Free and open source. Runs on your machine, with your own Claude API key.
-          </p>
-          <p className="lp-touch lp-in" style={{ ['--i' as string]: 4 }}>
-            Go on, pet it.
+            Free and open source.
           </p>
           <p className="lp-cue lp-in" style={{ ['--i' as string]: 5 }} aria-hidden="true">
-            <span>Scroll to watch it work</span>
             <i />
           </p>
         </div>
