@@ -5,7 +5,7 @@ const LINKS = [
   { label: 'Portfolio', href: 'https://zangeel.dev' },
   { label: 'GitHub', href: 'https://github.com/b14ckPanther' },
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/nouraldenmousa/' },
-  { label: 'Source', href: 'https://github.com/b14ckPanther/oa-tutor' },
+  { label: 'Source', href: 'https://github.com/b14ckPanther/mochi' },
 ];
 const EMAIL = 'nouraldenmousa.is@gmail.com';
 
