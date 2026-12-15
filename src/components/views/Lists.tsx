@@ -2,7 +2,7 @@
 import { DAYS, LC, LPS } from '@/lib/content';
 import { setState, useAppState } from '@/lib/store';
 import { ask } from '@/lib/teacher';
-import { H1, H2 } from '../ui';
+import { H1, H2, Difficulty } from '../ui';
 
 export function LeetList() {
   const s = useAppState();
@@ -14,12 +14,15 @@ export function LeetList() {
       <p className="max-w-[640px] text-[16px] leading-relaxed text-text/85">Public problems that come up often in Amazon interviews. Do each after the matching lesson. Twenty-five minutes each. Stuck at twenty-five? Read the solution, mark it Redo, and write it again tomorrow without looking.</p>
       <div className="mt-8 divide-y divide-line border-y border-line">
         {LC.map(([t, slug, p, d, day]: [string, string, string, string, number], i: number) => { const v = s.lc[slug] || { s: 'To do', n: '' }; return (
-          <div key={slug} className="grid grid-cols-[32px_1fr_170px_70px_96px_1fr] items-center gap-4 py-2.5 text-[14px]">
-            <span className="font-mono text-faint">{String(i + 1).padStart(2, '0')}</span>
-            <a href={`https://leetcode.com/problems/${slug}/`} target="_blank" rel="noopener noreferrer" className="hover:text-accent">{t} <span className="ml-1 text-[12px] text-mute">{d === 'E' ? 'Easy' : d === 'M' ? 'Medium' : 'Hard'}</span></a>
-            <span className="text-mute">{p} · <a href={`https://leetcode.com/problems/${slug}/solutions/`} target="_blank" rel="noopener noreferrer" className="text-accent/80 hover:text-accent">solutions</a></span><span className="font-mono text-[12.5px] text-mute">{DAYS[day]}</span>
+          <div key={slug} className="grid grid-cols-[32px_minmax(0,1fr)_82px_112px] items-start gap-x-4 gap-y-1 py-3 text-[14px]">
+            <span className="pt-0.5 font-mono text-faint">{String(i + 1).padStart(2, '0')}</span>
+            <div className="min-w-0">
+              <a href={`https://leetcode.com/problems/${slug}/`} target="_blank" rel="noopener noreferrer" className="text-[15px] hover:text-accent">{t}</a>
+              <div className="mt-0.5 text-[13px] text-mute">{p} · <a href={`https://leetcode.com/problems/${slug}/solutions/`} target="_blank" rel="noopener noreferrer" className="text-accent/80 hover:text-accent">solutions</a> · <span className="font-mono text-[12px]">{DAYS[day]}</span></div>
+            </div>
+            <span className="pt-0.5"><Difficulty d={d} /></span>
             <select value={v.s} onChange={(e) => setState((x) => { x.lc[slug] = { ...(x.lc[slug] || { n: '' }), s: e.target.value }; })} className={`rounded-lg border border-line bg-raise px-2 py-1 text-[13px] outline-none ${v.s === 'Solved' ? 'text-accent' : 'text-text'}`}>{S.map((o) => <option key={o}>{o}</option>)}</select>
-            <input value={v.n} onChange={(e) => setState((x) => { x.lc[slug] = { ...(x.lc[slug] || { s: 'To do' }), n: e.target.value }; })} placeholder="what tripped me up" className="rounded-lg border border-transparent bg-transparent px-2 py-1 text-[13px] outline-none placeholder:text-faint focus:border-line" />
+            <div className="col-start-2 col-end-5"><input value={v.n} onChange={(e) => setState((x) => { x.lc[slug] = { ...(x.lc[slug] || { s: 'To do' }), n: e.target.value }; })} placeholder="what tripped me up" className="w-full rounded-lg border border-transparent bg-transparent px-0 py-0.5 text-[13px] outline-none placeholder:text-faint focus:border-line" /></div>
           </div>); })}
       </div>
     </div>
