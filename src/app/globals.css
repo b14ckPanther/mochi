@@ -289,25 +289,10 @@ body { min-height: 100vh; -webkit-font-smoothing: antialiased; }
 .lp-maker-name:hover { text-decoration: underline !important; text-decoration-thickness: 0.05em !important; text-underline-offset: 0.09em; }
 /* while Mochi has the name, only its outline is left on the page */
 .lp-maker-name { position: relative; }
-/* waiting and flipping: an outline until the sprout's light paints it in */
-.lp-maker[data-phase='waiting'] .lp-maker-name, .lp-maker[data-phase='flipping'] .lp-maker-name { color: transparent !important; -webkit-text-stroke-color: rgba(178, 192, 221, 0.35); }
-.lp-maker-name::after { content: attr(data-text); position: absolute; inset: 0; color: #ffb27a; -webkit-text-stroke: 0; text-shadow: 0 0 18px rgba(255, 138, 76, 0.9), 0 0 48px rgba(255, 110, 50, 0.55); clip-path: inset(-20% calc((1 - var(--paint, 0)) * 100%) -20% -2%); opacity: 0; pointer-events: none; }
-.lp-maker[data-phase='flipping'] .lp-maker-name::after { opacity: 1; }
-/* the landing: white-hot, then it cools into the page */
-.lp-maker[data-phase='done'] .lp-maker-name { animation: lp-burn 1.4s var(--lp-ease) both; }
-@keyframes lp-burn {
-  0% { color: #fff4e8; text-shadow: 0 0 30px rgba(255, 170, 100, 1), 0 0 90px rgba(255, 120, 60, 0.9); transform: translateY(6px) scale(1.015); }
-  14% { transform: translateY(-2px) scale(1); }
-  100% { color: #f7f9fd; text-shadow: none; transform: none; }
-}
-.lp-maker[data-phase='done'] .lp-maker-in { animation: lp-shake 0.42s linear both; }
-@keyframes lp-shake { 0%, 100% { transform: none; } 20% { transform: translate(3px, 2px); } 40% { transform: translate(-3px, -1px); } 60% { transform: translate(2px, -2px); } 80% { transform: translate(-1px, 1px); } }
-/* the beam from the sprout to the pen's tip */
-.lp-beam { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 3; pointer-events: none; opacity: 0; transition: opacity 0.15s; overflow: visible; }
-.lp-beam line { stroke-width: 2.2; stroke-linecap: round; filter: drop-shadow(0 0 6px #ffa45e) drop-shadow(0 0 18px rgba(255, 120, 60, 0.8)); }
-.lp-beam circle { fill: #fff1e2; filter: drop-shadow(0 0 8px #ffd3ad) drop-shadow(0 0 26px #ff8a4c); }
-/* bullet time: the page darkens around the light */
-.lp-maker::before { content: ''; position: fixed; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(ellipse at 70% 60%, transparent 20%, rgba(2, 6, 16, 0.55) 75%); opacity: calc(var(--bullet, 0) * 0.9); }
+.lp-ch { display: inline-block; will-change: transform; }
+/* before the sneeze the name is a faint outline, waiting to be filled */
+.lp-maker[data-phase='waiting'] .lp-maker-name, .lp-maker[data-phase='flipping'] .lp-maker-name { color: transparent !important; -webkit-text-stroke-color: rgba(178, 192, 221, 0.28); }
+.lp-maker[data-phase='done'] .lp-maker-name { -webkit-text-stroke-color: transparent; }
 @keyframes lp-thud { 0% { transform: translate3d(0, -16px, 0) scale(1.035); } 55% { transform: translate3d(0, 4px, 0) scale(0.994); } 100% { transform: none; } }
 .lp-maker-bio { margin-top: 26px !important; max-width: 520px; font-size: clamp(15.5px, 1.25vw, 18px); line-height: 1.62; color: #b2c0dd; }
 .lp-maker-links { margin-top: 22px !important; display: flex; flex-wrap: wrap; gap: 10px 28px; font-size: 16px; }
@@ -534,3 +519,8 @@ aside[data-home='true'] .spill { opacity: 0; }
 .lp-foot-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; margin-top: 10px; pointer-events: auto; }
 .lp-foot-links a { color: inherit; text-decoration: underline; text-decoration-color: rgba(201, 214, 238, 0.3); text-underline-offset: 4px; }
 .lp-foot-links a:hover { color: #f7f9fd; }
+/* sound is on but the browser is still waiting for a first tap */
+.lp-sound[data-waiting='true'] { color: var(--lp-hot); }
+.lp-sound[data-waiting='true'] svg { animation: lp-sound-wait 1.6s ease-in-out infinite; }
+@keyframes lp-sound-wait { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .lp-sound[data-waiting='true'] svg { animation: none; } }
