@@ -15,6 +15,13 @@
       "when": 1797361649486,
       "tag": "0001_waitlist",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797365072062,
+      "tag": "0002_usage",
+      "breakpoints": true
     }
   ]
 }

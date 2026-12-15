@@ -1,4 +1,4 @@
-import { boolean, index, jsonb, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import { boolean, index, integer, jsonb, pgTable, primaryKey, text, timestamp } from 'drizzle-orm/pg-core';
 
 /* Better Auth's four tables (users, sessions, linked Google/GitHub accounts, one-time checks) */
 export const user = pgTable('user', {
@@ -60,3 +60,14 @@ export const waitlist = pgTable('waitlist', {
   userId: text('user_id').references(() => user.id, { onDelete: 'set null' }),
   createdAt: timestamp('created_at').notNull().defaultNow(),
 });
+
+/* how many Mochi messages each learner (or guest) used each day, plus a row for the whole site */
+export const usage = pgTable(
+  'usage',
+  {
+    key: text('key').notNull(),
+    day: text('day').notNull(),
+    count: integer('count').notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.key, t.day] })],
+);
