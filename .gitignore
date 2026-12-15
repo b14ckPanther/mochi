@@ -4,3 +4,7 @@ node_modules
 *.tsbuildinfo
 next-env.d.ts
 .DS_Store
+
+# browser tests
+/test-results/
+/playwright-report/

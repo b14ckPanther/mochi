@@ -1,0 +1,29 @@
+import { defineConfig, devices } from '@playwright/test';
+
+/*
+ * Browser tests. They need no Claude key and no database: every call that would reach Claude,
+ * Neon or a sign-in provider is answered inside the browser by the test.
+ * Locally they reuse the dev server on :4848 if it's running; in CI they start the built app.
+ */
+const CI = !!process.env.CI;
+const gl = { launchOptions: { args: ['--use-gl=angle', '--enable-unsafe-swiftshader'] } };
+
+export default defineConfig({
+  testDir: 'e2e',
+  timeout: 60_000,
+  expect: { timeout: 15_000 },
+  retries: CI ? 1 : 0,
+  workers: CI ? 2 : 3,
+  reporter: CI ? [['github'], ['list']] : 'list',
+  use: { baseURL: 'http://localhost:4848', trace: 'retain-on-failure' },
+  projects: [
+    { name: 'desktop', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 }, ...gl } },
+    { name: 'phone', use: { ...devices['Pixel 7'], ...gl } },
+  ],
+  webServer: {
+    command: CI ? 'pnpm start' : 'pnpm dev',
+    url: 'http://localhost:4848',
+    reuseExistingServer: !CI,
+    timeout: 120_000,
+  },
+});
