@@ -24,12 +24,11 @@ export const lp = {
   asleep: false,
   level: 3,
   /**
-   * The backflip in the maker section. The page sets `at` (performance.now()) to ask for one; the
-   * stage plays it and writes back `tau` (0..1 while it runs, -1 otherwise), `bullet` (0..1, how
-   * frozen time is at the top), `paint` (0..1, how much of the name the sprout has drawn) and
-   * `landed` (when it touched down).
+   * The sneeze in the maker section. The page sets `at` (performance.now()) to ask for one; the
+   * stage plays it and writes back `tau` (0..1 while it runs, -1 otherwise) and `landed` (the
+   * moment of the ACHOO, when the name should fly out).
    */
-  flip: { at: 0, tau: -1, bullet: 0, paint: 0, landed: 0 },
+  flip: { at: 0, tau: -1, landed: 0 },
   /** when the visitor pressed a way into the app (performance.now()), or 0 */
   exit: 0,
 
@@ -71,6 +70,6 @@ export function resetStore(): void {
   lp.snoring = false;
   lp.level = 3;
   lp.exit = 0;
-  lp.flip = { at: 0, tau: -1, bullet: 0, paint: 0, landed: 0 };
+  lp.flip = { at: 0, tau: -1, landed: 0 };
   lp.did = { pet: false, poke: 0, drag: false, sleep: false };
 }

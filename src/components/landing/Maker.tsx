@@ -1,9 +1,8 @@
 'use client';
 
 /**
- * The credits. When the section comes into view Mochi crouches and throws a backflip. At the top
- * time all but stops, the camera swings round, and the sprout's light paints the maker's name
- * across the page like a long exposure. Then time snaps back, Mochi lands, and the name burns in.
+ * The credits. When the section comes into view Mochi takes a big breath and sneezes the maker's
+ * name onto the page: the letters burst out of it and tumble into place. About a second and a half.
  *
  * The name is a real link the whole time, in its place and in the tab order. With reduced motion,
  * or with no 3D scene, there is no flip: the name is simply there.
@@ -19,7 +18,6 @@ type Phase = 'still' | 'waiting' | 'flipping' | 'done';
 export default function Maker({ live }: { live: boolean }) {
   const root = useRef<HTMLElement>(null);
   const name = useRef<HTMLAnchorElement>(null);
-  const beam = useRef<SVGSVGElement>(null);
   const [phase, setPhase] = useState<Phase>('still');
   const phaseRef = useRef<Phase>('still');
   phaseRef.current = phase;
@@ -36,42 +34,45 @@ export default function Maker({ live }: { live: boolean }) {
 
   const flip = () => {
     lp.flip.at = performance.now();
-    lp.flip.paint = 0;
     setPhase('flipping');
   };
 
   useEffect(() => {
     if (!live) return;
-    const el = root.current, n = name.current, svg = beam.current;
-    if (!el || !n || !svg) return;
-    const line = svg.querySelector('line')!, head = svg.querySelector('circle')!;
+    const el = root.current, n = name.current;
+    if (!el || !n) return;
+    // ACHOO: every letter leaves Mochi's mouth and tumbles to its place, the first ones first
+    const burst = () => {
+      const letters = Array.from(n.querySelectorAll<HTMLElement>('.lp-ch'));
+      const mx = lp.footX, my = lp.footY - lp.unit * 0.42;
+      setPhase('done');
+      letters.forEach((c, i) => {
+        const r = c.getBoundingClientRect();
+        const dx = mx - (r.left + r.width / 2), dy = my - (r.top + r.height / 2);
+        const spin = (Math.random() - 0.5) * 540;
+        const lift = 120 + Math.random() * 160;
+        c.animate(
+          [
+            { transform: `translate(${dx}px, ${dy}px) scale(0.15) rotate(${spin}deg)`, opacity: 0 },
+            { transform: `translate(${dx * 0.45}px, ${dy * 0.45 - lift}px) scale(1.25) rotate(${spin * 0.3}deg)`, opacity: 1, offset: 0.55 },
+            { transform: 'translate(0, 0) scale(0.92) rotate(0deg)', opacity: 1, offset: 0.86 },
+            { transform: 'none', opacity: 1 },
+          ],
+          { duration: 620, delay: i * 22, easing: 'cubic-bezier(0.2, 0.7, 0.2, 1)', fill: 'backwards' },
+        );
+      });
+    };
     let raf = 0;
     let landedSeen = lp.flip.landed;
     const tick = () => {
       raf = requestAnimationFrame(tick);
       const here = lp.after > 3.7 && lp.after < 4.35 && !lp.exit;
       el.dataset.here = String(here);
-      if (phaseRef.current === 'waiting' && here && lp.lights > 0.5) flip();
+      if (phaseRef.current === 'waiting' && here && lp.lights > 0.3) flip();
       const f = lp.flip;
-      // the painted part of the name, left to right
-      el.style.setProperty('--paint', String(f.paint));
-      el.style.setProperty('--bullet', String(f.bullet));
-      const drawing = f.tau >= 0 && f.paint > 0 && f.paint < 1;
-      svg.style.opacity = drawing ? '1' : '0';
-      if (drawing) {
-        const r = n.getBoundingClientRect();
-        const x = r.left + r.width * f.paint;
-        const y = r.top + r.height * (0.52 + Math.sin(f.paint * 40) * 0.12);
-        line.setAttribute('x1', lp.starX.toFixed(1));
-        line.setAttribute('y1', lp.starY.toFixed(1));
-        line.setAttribute('x2', x.toFixed(1));
-        line.setAttribute('y2', y.toFixed(1));
-        head.setAttribute('cx', x.toFixed(1));
-        head.setAttribute('cy', y.toFixed(1));
-      }
       if (f.landed !== landedSeen) {
         landedSeen = f.landed;
-        if (phaseRef.current === 'flipping') setPhase('done');
+        if (phaseRef.current === 'flipping') burst();
       }
       // scrolled away mid-flip: the name is simply there
       if (!here && phaseRef.current === 'flipping' && f.tau < 0) setPhase('done');
@@ -84,8 +85,10 @@ export default function Maker({ live }: { live: boolean }) {
     <section ref={root} id="lp-maker" className="lp-maker" data-phase={phase}>
       <div className="lp-maker-in">
         <p className="lp-maker-by">Made by</p>
-        <a ref={name} className="lp-maker-name" href={PORTFOLIO} target="_blank" rel="noopener noreferrer" data-text={NAME}>
-          {NAME}
+        <a ref={name} className="lp-maker-name" href={PORTFOLIO} target="_blank" rel="noopener noreferrer"  aria-label={NAME}>
+          {NAME.split('').map((ch, i) => (
+            <span key={i} className="lp-ch" aria-hidden="true">{ch === ' ' ? '\u00a0' : ch}</span>
+          ))}
         </a>
         <p className="lp-maker-bio">I build web apps. I made Mochi for my own interview practice, then cleaned it up so anyone can use it. The rest of my work is on my portfolio.</p>
         <ul className="lp-maker-links">
@@ -96,23 +99,11 @@ export default function Maker({ live }: { live: boolean }) {
         </ul>
         {phase === 'done' ? (
           <p className="lp-chase-note" aria-live="polite">
-            <span>Mochi signed it for me.</span>{' '}
+            <span>Bless you, Mochi.</span>{' '}
             <button type="button" className="lp-tuck" onClick={flip}>Again</button>
           </p>
         ) : null}
       </div>
-      {live ? (
-        <svg ref={beam} className="lp-beam" aria-hidden="true">
-          <defs>
-            <linearGradient id="lp-beam-g" gradientUnits="userSpaceOnUse">
-              <stop offset="0" stopColor="#ffd3ad" />
-              <stop offset="1" stopColor="#ff8a4c" />
-            </linearGradient>
-          </defs>
-          <line stroke="url(#lp-beam-g)" />
-          <circle r="7" />
-        </svg>
-      ) : null}
     </section>
   );
 }
