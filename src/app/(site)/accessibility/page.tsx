@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import LegalPage, { CONTACT } from '@/components/legal/LegalPage';
 
-export const metadata: Metadata = { title: 'Accessibility Statement' };
+export const metadata: Metadata = { title: 'Accessibility Statement', description: 'How Mochi works with keyboards, screen readers and reduced motion, and how to report a problem.', alternates: { canonical: '/accessibility' } };
 
 export default function Accessibility() {
   return (

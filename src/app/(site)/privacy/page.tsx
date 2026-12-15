@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import LegalPage, { CONTACT } from '@/components/legal/LegalPage';
 
-export const metadata: Metadata = { title: 'Privacy Policy' };
+export const metadata: Metadata = { title: 'Privacy Policy', description: 'What Mochi stores, where, and why. Your code runs in your browser.', alternates: { canonical: '/privacy' } };
 
 export default function Privacy() {
   return (
