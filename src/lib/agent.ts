@@ -1,0 +1,137 @@
+'use client';
+import { useSyncExternalStore } from 'react';
+import type { EditorHandle } from '@/components/CodeEditor';
+import { setState, getState } from './store';
+import { holdMood, react, sleepBlockers, type Mood } from './teacher';
+import { contextFor } from './teacher';
+import { play } from './sfx';
+
+/* ---------- bridge: the active workbench registers its editor + test runner ---------- */
+export type Bridge = { view: string; editor: () => EditorHandle | null; run: (samplesOnly: boolean) => Promise<string> };
+let bridge: Bridge | null = null;
+export const getBridge = () => bridge;
+export function registerBridge(b: Bridge | null) { bridge = b; if (!b) stopWatching(); }
+
+/* ---------- session state ---------- */
+export type FeedItem =
+  | { kind: 'say'; text: string }
+  | { kind: 'act'; text: string }
+  | { kind: 'me'; text: string }
+  | { kind: 'turn'; task: string; minutes?: number };
+type Block = { type: string; [k: string]: unknown };
+type Msg = { role: 'user' | 'assistant'; content: string | Block[] };
+type Session = { id: number; view: string; mode: 'guide' | 'solve'; msgs: Msg[]; feed: FeedItem[]; busy: boolean; waiting: boolean; error: string | null };
+let session: Session | null = null;
+const subs = new Set<() => void>();
+const emit = () => subs.forEach((f) => f());
+const set = (p: Partial<Session>) => { if (session) { session = { ...session, ...p }; emit(); } };
+const push = (f: FeedItem) => { if (session) { session = { ...session, feed: [...session.feed, f] }; emit(); } };
+export const useSession = () => useSyncExternalStore((cb) => { subs.add(cb); return () => { subs.delete(cb); }; }, () => session, () => null);
+
+const numbered = (code: string) => code.split('\n').map((l, i) => `${String(i + 1).padStart(3)}| ${l}`).join('\n');
+function snapshot() {
+  const code = bridge?.editor()?.getValue() ?? '';
+  return `Current code (${code.split('\n').length} lines):\n${numbered(code)}`;
+}
+function ctxBlock(extra: string) {
+  return `<context>\n${contextFor(session!.view)}\n\n${snapshot()}\n</context>\n\nMode: ${session!.mode.toUpperCase()}.\n${extra}`;
+}
+
+/** Line Mochi should hover over after pointing, read by the roaming Mochi. */
+export const sparkFocus: { line: number; until: number } = { line: 0, until: 0 };
+
+/* ---------- running tools in the browser ---------- */
+async function runTool(name: string, input: Record<string, unknown>): Promise<{ text: string; stop?: boolean }> {
+  const ed = bridge?.editor();
+  const code = () => snapshot();
+  switch (name) {
+    case 'say': { push({ kind: 'say', text: String(input.text || '').replace(/^\s*\[mood:\w+\]\s*/, '') }); react((input.mood as Mood) || 'talking', 5000); return { text: 'said' }; }
+    case 'point': { const lines = (input.lines as number[]) || []; ed?.agentMark(lines, String(input.note || '')); holdMood('pointing'); if (lines.length) { sparkFocus.line = Math.min(...lines); sparkFocus.until = Date.now() + 6000; } push({ kind: 'act', text: `Pointed at line${lines.length > 1 ? 's' : ''} ${lines.join(', ')}` }); return { text: 'highlighted' }; }
+    case 'clear_marks': { ed?.agentClearMarks(); return { text: 'cleared' }; }
+    case 'write': { if (!ed) return { text: 'no editor' }; const at = Number(input.before_line) || 1; const c = String(input.code || '');
+      push({ kind: 'act', text: `Typing ${c.split('\n').length} line${c.split('\n').length > 1 ? 's' : ''} at line ${at}` }); holdMood('pointing');
+      await ed.agentInsert(at, c); return { text: 'done.\n' + code() }; }
+    case 'replace_lines': { if (!ed) return { text: 'no editor' }; const a = Number(input.start_line), b = Number(input.end_line);
+      push({ kind: 'act', text: `Rewriting line${a === b ? '' : 's'} ${a}${a === b ? '' : '–' + b}` }); holdMood('pointing');
+      ed.agentDelete(a, b); await ed.agentInsert(a, String(input.code || '')); return { text: 'done.\n' + code() }; }
+    case 'delete_lines': { if (!ed) return { text: 'no editor' }; ed.agentDelete(Number(input.start_line), Number(input.end_line)); push({ kind: 'act', text: `Deleted lines ${input.start_line}–${input.end_line}` }); return { text: 'done.\n' + code() }; }
+    case 'run_tests': { if (!bridge) return { text: 'no tests here' }; const only = !!input.samples_only; push({ kind: 'act', text: only ? 'Running the samples' : 'Running all tests' }); holdMood('thinking');
+      const r = await bridge.run(only); push({ kind: 'act', text: r.split('\n')[0] }); return { text: r }; }
+    case 'your_turn': { push({ kind: 'turn', task: String(input.task || ''), minutes: input.minutes as number | undefined }); react('encourage', 3000); return { text: 'waiting for the learner', stop: true }; }
+    case 'stay_quiet': return { text: 'ok', stop: true };
+  }
+  return { text: 'unknown tool' };
+}
+
+/* ---------- the loop ---------- */
+let nextId = 1;
+sleepBlockers.push(() => !!session?.busy);
+const alive = (id: number) => session !== null && session.id === id;
+async function turn(userText: string) {
+  if (!session || session.busy) return;
+  const s0 = session; const sid = s0.id;
+  if (s0.msgs.length > 46) { s0.msgs.length = 0; s0.msgs.push({ role: 'user', content: ctxBlock('We are continuing a live session that was getting long. Pick up from the current code. ' + userText) }); }
+  else s0.msgs.push({ role: 'user', content: ctxBlock(userText) });
+  set({ busy: true, waiting: false, error: null }); holdMood('thinking');
+  for (let i = 0; i < 14 && alive(sid); i++) {
+    let res: { content?: Block[]; stop_reason?: string; error?: string };
+    try {
+      const r = await fetch('/api/agent', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: s0.msgs, model: getState().model }) });
+      res = await r.json();
+    } catch (e) { res = { error: String(e) }; }
+    if (!alive(sid)) return;
+    if (res.error || !res.content) {
+      s0.msgs.pop();
+      set({ busy: false, waiting: true, error: res.error === 'NO_KEY' ? 'Mochi is not connected. Add your API key to .env.local.' : res.error === 'ERR_RATE' ? 'Too many requests. Try again in a few seconds.' : res.error === 'ERR_BUSY' ? 'The API is busy. Try again in a moment.' : 'Something went wrong: ' + res.error });
+      react('sad', 2500); return;
+    }
+    s0.msgs.push({ role: 'assistant', content: res.content });
+    for (const b of res.content) if (b.type === 'text' && String(b.text).trim()) push({ kind: 'say', text: String(b.text).replace(/^\s*\[mood:\w+\]\s*/, '') });
+    const uses = res.content.filter((b) => b.type === 'tool_use');
+    if (!uses.length) break;
+    const results: Block[] = []; let stop = false;
+    for (const u of uses) {
+      if (!alive(sid)) return;
+      const out = await runTool(String(u.name), (u.input as Record<string, unknown>) || {});
+      results.push({ type: 'tool_result', tool_use_id: u.id as string, content: out.text });
+      if (out.stop) stop = true;
+    }
+    s0.msgs.push({ role: 'user', content: results });
+    if (stop) break;
+  }
+  if (alive(sid)) { set({ busy: false, waiting: true }); lastAgentAt = Date.now(); baseline = bridge?.editor()?.getValue() ?? ''; }
+}
+
+export function startSession(view: string, mode: 'guide' | 'solve') {
+  session = { id: nextId++, view, mode, msgs: [], feed: [], busy: false, waiting: false, error: null };
+  emit(); play('open'); startWatching();
+  setState((x) => { x.roam = true; });
+  turn(mode === 'guide'
+    ? 'Start a GUIDE session. Greet me in one line, then begin.'
+    : 'Start a SOLVE session: solve it in front of me, step by step, explaining how to deal with this kind of question.');
+}
+export function endSession() { session = null; stopWatching(); bridge?.editor()?.agentClearMarks(); emit(); play('close'); react('happy', 2500); }
+export function sayToAgent(text: string) { if (!session) return false; push({ kind: 'me', text }); turn(`The learner says: ${text}`); return true; }
+export function learnerDone() { push({ kind: 'me', text: 'Done. Check it.' }); turn("I've done the step. Check my code and tell me what's next."); }
+export function learnerStuck() { push({ kind: 'me', text: "I'm stuck on this step." }); turn("I'm stuck on this step. Help me with a smaller hint, or show the line if I've already tried twice."); }
+export function learnerShow() { push({ kind: 'me', text: 'Show me this step.' }); turn('Show me how to do this step: write it with a comment and explain it, then give me the next step.'); }
+
+/* ---------- watching: idle, edits, test runs ---------- */
+let watchT: ReturnType<typeof setInterval> | null = null;
+let lastAgentAt = 0, lastEditAt = 0, baseline = '', lastSeen = '';
+function startWatching() {
+  stopWatching(); lastAgentAt = Date.now(); lastEditAt = Date.now(); baseline = lastSeen = bridge?.editor()?.getValue() ?? '';
+  watchT = setInterval(() => {
+    if (!session || session.busy || !session.waiting || !bridge) return;
+    const now = Date.now(); const cur = bridge.editor()?.getValue() ?? '';
+    if (cur !== lastSeen) { lastSeen = cur; lastEditAt = now; return; }
+    if (now - lastAgentAt < 40000) return;
+    if (cur !== baseline && now - lastEditAt > 20000) { baseline = cur; turn('OBSERVATION: the learner edited their code and paused for 20 seconds. React only if useful.'); return; }
+    if (cur === baseline && now - lastAgentAt > 120000) { lastAgentAt = now; turn('OBSERVATION: the learner has been idle for 2 minutes on this step. Check in briefly and push them, or offer a smaller step.'); }
+  }, 2000);
+}
+function stopWatching() { if (watchT) clearInterval(watchT); watchT = null; }
+export function notifyRun(summary: string, samplesOnly: boolean) {
+  if (!session || session.busy) return;
+  turn(`OBSERVATION: the learner ran ${samplesOnly ? 'the samples' : 'all tests'}: ${summary}`);
+}
