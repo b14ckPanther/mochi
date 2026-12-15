@@ -1,24 +1,28 @@
 'use client';
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
-export function Btn({ tone = 'plain', size = 'md', className = '', ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { tone?: 'plain' | 'primary' | 'ghost'; size?: 'sm' | 'md' }) {
-  const t = tone === 'primary'
-    ? 'bg-accent text-[#1a0d08] hover:brightness-110 border-accent'
-    : tone === 'ghost' ? 'bg-transparent border-transparent text-mute hover:text-text' : 'bg-raise border-line text-text hover:border-[#3a3a3d]';
-  const s = size === 'sm' ? 'px-3 py-1.5 text-[13px] rounded-lg' : 'px-4 py-2.5 text-[14.5px] rounded-xl';
-  return <button {...p} className={`inline-flex items-center gap-2 border font-medium transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer ${t} ${s} ${className}`} />;
+export function Btn({ tone = 'plain', size = 'md', className = '', ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { tone?: 'plain' | 'primary' | 'ghost'; size?: 'xs' | 'sm' | 'md' }) {
+  const t = tone === 'primary' ? 'btn-primary' : tone === 'ghost' ? 'btn-ghost' : '';
+  const s = size === 'sm' ? 'btn-sm' : size === 'xs' ? 'btn-xs' : '';
+  return <button {...p} className={`btn ${t} ${s} ${className}`} />;
 }
+/** The small line above a title: where you are, in plain sentence case. */
 export function Kicker({ children }: { children: ReactNode }) {
-  return <div className="text-[12px] tracking-[0.18em] uppercase text-mute mb-3">{children}</div>;
+  return <div className="t-meta mb-4 flex flex-wrap items-center gap-x-2.5 gap-y-1"><Sprout size={13} />{children}</div>;
 }
 export function H1({ children }: { children: ReactNode }) {
-  return <h1 className="font-display font-extrabold text-[44px] leading-[1.02] tracking-[-0.015em] mb-4">{children}</h1>;
+  return <h1 className="t-title mb-6">{children}</h1>;
 }
-export function H2({ children }: { children: ReactNode }) {
-  return <h2 className="font-display font-bold text-[24px] leading-tight mt-12 mb-4">{children}</h2>;
+export function H2({ children, n }: { children: ReactNode; n?: number }) {
+  return <h2 className="t-section mb-5 mt-16 flex items-baseline gap-3">{n !== undefined && <span className="t-num text-[14px] font-normal tracking-normal text-faint">{String(n).padStart(2, '0')}</span>}<span>{children}</span></h2>;
 }
 export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <div className={`rounded-2xl border border-line bg-panel p-6 ${className}`}>{children}</div>;
+  return <div className={`sheet p-6 ${className}`}>{children}</div>;
+}
+const SPROUT = 'M12 2.6v18.8M3.9 7.3l16.2 9.4M3.9 16.7l16.2-9.4';
+/** Mochi's sprout, the one light in the app. */
+export function Sprout({ size = 18, className = '' }: { size?: number; className?: string }) {
+  return <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true" className={`sprout ${className}`} strokeWidth={3.2}><path d={SPROUT} /></svg>;
 }
 export function Html({ html, className = '' }: { html: string; className?: string }) {
   return <div className={`prose-t leading-relaxed ${className}`} dangerouslySetInnerHTML={{ __html: html }} />;
@@ -51,14 +55,14 @@ const norm = (d: string) => ({ e: 'easy', m: 'medium', med: 'medium', h: 'hard' 
 /** Difficulty pill, coloured the way LeetCode colours it. */
 export function Difficulty({ d, className = '' }: { d: string; className?: string }) {
   const x = DIFF[norm(d)] ?? DIFF.medium;
-  return <span className={`inline-flex items-center rounded-full border px-2.5 py-[3px] text-[12.5px] font-medium leading-none ${x.cls} ${className}`}>{x.label}</span>;
+  return <span className={`inline-flex items-center rounded-full border px-2.5 py-[4px] text-[12.5px] font-medium leading-none ${x.cls} ${className}`}>{x.label}</span>;
 }
 /** Difficulty plus the closest real LeetCode problem, shown above a question. */
 export function DifficultyRow({ d, like }: { d: string; like?: { n: number; title: string; slug: string } }) {
   return (
-    <div className="mb-4 flex flex-wrap items-center gap-3 text-[13.5px] text-mute">
+    <div className="mb-5 flex flex-wrap items-center gap-3 text-[13.5px] text-mute">
       <Difficulty d={d} />
-      {like && <a href={`https://leetcode.com/problems/${like.slug}/`} target="_blank" rel="noopener noreferrer" className="transition hover:text-text">Same difficulty as LeetCode {like.n}. {like.title}</a>}
+      {like && <a href={`https://leetcode.com/problems/${like.slug}/`} target="_blank" rel="noopener noreferrer" className="underline decoration-line underline-offset-4 transition hover:text-text hover:decoration-soft">Same difficulty as LeetCode {like.n}. {like.title}</a>}
     </div>
   );
 }
