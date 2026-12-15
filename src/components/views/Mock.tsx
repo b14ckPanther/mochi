@@ -20,7 +20,8 @@ export default function Mock() {
   useEffect(() => { if (!m) return; const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, [m]);
 
   function start() {
-    const easy = LESSONS.filter((l: L) => l.diff === 'easy'), med = LESSONS.filter((l: L) => l.diff === 'med');
+    // like the real test: one warm-up and one Medium
+    const easy = LESSONS.filter((l: L) => l.diff === 'Easy'), med = LESSONS.filter((l: L) => l.diff === 'Medium');
     const pick = (a: L[]) => a[Math.floor(Math.random() * a.length)].id;
     setState((x) => { x.mock = { ids: [pick(easy), pick(med)], t0: Date.now(), code: {}, res: {}, cur: 0 }; });
     react('nervous', 3000);
