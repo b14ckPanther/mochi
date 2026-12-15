@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import SiteTop from '@/components/SiteTop';
 import { useCallback, useEffect, useState } from 'react';
 import { signOut, useSession } from '@/lib/auth-client';
 
@@ -151,7 +152,7 @@ export default function Plans() {
 
   return (
     <div className="min-h-screen bg-ink text-text">
-      <header className="mx-auto flex max-w-[1180px] items-center justify-between px-6 pt-7">
+      <SiteTop><header className="mx-auto flex max-w-[1180px] items-center justify-between px-6 pt-7">
         <Link href="/" className="flex items-center gap-2 font-display text-[20px] font-extrabold tracking-tight">
           <svg viewBox="0 0 24 24" aria-hidden="true" className="h-5 w-5 text-hot">
             <path d={SPROUT} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
@@ -164,7 +165,7 @@ export default function Plans() {
             Open the app
           </Link>
         </div>
-      </header>
+      </header></SiteTop>
 
       <main className="mx-auto max-w-[1180px] px-6 pb-24">
         <section className="pt-14 md:pt-20">

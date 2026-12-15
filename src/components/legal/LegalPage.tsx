@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import SiteTop from '@/components/SiteTop';
 
 export const UPDATED = '15 December 2026';
 export const CONTACT = 'nouraldenmousa.is@gmail.com';
@@ -14,11 +15,11 @@ const PAGES = [
 export default function LegalPage({ title, intro, children, here }: { title: string; intro: string; children: React.ReactNode; here: string }) {
   return (
     <div className="legal min-h-screen bg-ink text-text">
-      <header className="mx-auto flex max-w-[760px] items-center justify-between px-6 pt-8">
+      <SiteTop><header className="mx-auto flex max-w-[760px] items-center justify-between px-6 pt-8">
         <Link href="/" className="font-display text-[20px] font-extrabold tracking-tight">Mochi</Link>
         <Link href="/learn" className="rounded-full border border-line px-4 py-2 text-[14px] text-soft transition hover:border-accent hover:text-text">Open the app</Link>
-      </header>
-      <main className="mx-auto max-w-[760px] px-6 pb-24 pt-16">
+      </header></SiteTop>
+      <main className="mx-auto max-w-[760px] px-6 pb-24 pt-10">
         <h1 className="font-display text-[clamp(38px,6vw,64px)] font-extrabold leading-[0.98] tracking-[-0.035em]">{title}</h1>
         <p className="mt-6 max-w-[620px] text-[17px] leading-relaxed text-soft">{intro}</p>
         <p className="mt-3 text-[14px] text-mute">Last updated {UPDATED}</p>
