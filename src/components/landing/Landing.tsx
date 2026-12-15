@@ -121,6 +121,8 @@ export default function Landing() {
   modeRef.current = mode;
   const router = useRouter();
   const [soundOn, setSoundOn] = useState(true);
+  /** the browser lets no sound play until the visitor presses or types something */
+  const [armed, setArmed] = useState(false);
   useEffect(() => setSoundOn(!isMuted()), []);
   const toggleSound = () => {
     armSound();
@@ -333,6 +335,9 @@ export default function Landing() {
     // browsers allow no sound before a gesture: the first press or key opens the audio
     const arm = () => {
       armSound();
+      setArmed(true);
+      // a small chime, so it's clear the sound is now really on
+      if (!isMuted()) window.setTimeout(() => sound('hint', 0.4), 60);
       window.removeEventListener('pointerdown', arm);
       window.removeEventListener('keydown', arm);
     };
@@ -548,12 +553,12 @@ export default function Landing() {
           <span>Mochi</span>
         </Link>
         <nav className="lp-nav" aria-label="Site">
-          <button type="button" className="lp-sound" onClick={toggleSound} aria-pressed={soundOn} aria-label={soundOn ? 'Sound on' : 'Sound off'} title={soundOn ? 'Sound on' : 'Sound off'}>
+          <button type="button" className="lp-sound" data-waiting={soundOn && !armed} onClick={() => (armed ? toggleSound() : undefined)} aria-pressed={soundOn} aria-label={!soundOn ? 'Sound off' : armed ? 'Sound on' : 'Tap to hear the sound'} title={!soundOn ? 'Sound off' : armed ? 'Sound on' : 'Your browser waits for a tap before it plays sound'}>
             <svg viewBox="0 0 16 16" aria-hidden="true">
               <path d="M2.5 6v4h2.6L8.5 12.5v-9L5.1 6H2.5Z" />
               {soundOn ? <path d="M10.8 6.2a2.6 2.6 0 0 1 0 3.6M12.6 4.4a5.2 5.2 0 0 1 0 7.2" /> : <path d="M11 6.2l3 3.6M14 6.2l-3 3.6" />}
             </svg>
-            <span>{soundOn ? 'Sound on' : 'Sound off'}</span>
+            <span>{!soundOn ? 'Sound off' : armed ? 'Sound on' : 'Tap for sound'}</span>
           </button>
           <a className="lp-nav-src" href={SOURCE} target="_blank" rel="noopener noreferrer">
             Source

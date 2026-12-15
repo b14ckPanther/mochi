@@ -523,3 +523,8 @@ aside[data-home='true'] .spill { opacity: 0; }
 @keyframes home-say { from { opacity: 0; transform: translateY(8px) scale(0.97); } }
 @media (prefers-reduced-motion: reduce) { .speech { animation: none !important; } }
 }
+/* sound is on but the browser is still waiting for a first tap */
+.lp-sound[data-waiting='true'] { color: var(--lp-hot); }
+.lp-sound[data-waiting='true'] svg { animation: lp-sound-wait 1.6s ease-in-out infinite; }
+@keyframes lp-sound-wait { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .lp-sound[data-waiting='true'] svg { animation: none; } }
