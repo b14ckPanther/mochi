@@ -8,10 +8,23 @@ import { MOODS } from './prompt';
 export type Mood = 'idle' | 'thinking' | 'talking' | 'pointing' | 'celebrate' | 'encourage' | 'happy' | 'laugh' | 'nervous' | 'sad' | 'sleep';
 
 /* ---------- live teacher state (not saved) ---------- */
-type Live = { asleep: boolean; mood: Mood; busy: boolean; stream: string; error: string | null; connected: boolean | null };
-let live: Live = { asleep: false, mood: 'idle', busy: false, stream: '', error: null, connected: null };
+/** today's messages: null limit means no cap (the owner, or local development) */
+export type Allowance = { plan: 'guest' | 'account' | 'owner'; limit: number | null; left: number | null; model: string | null };
+type Live = { asleep: boolean; mood: Mood; busy: boolean; stream: string; error: string | null; connected: boolean | null; allowance: Allowance | null };
+let live: Live = { asleep: false, mood: 'idle', busy: false, stream: '', error: null, connected: null, allowance: null };
 const subs = new Set<() => void>();
 const setLive = (p: Partial<Live>) => { live = { ...live, ...p }; subs.forEach((f) => f()); };
+/** Ask the server how many messages are left today. */
+export async function refreshAllowance() {
+  try { const r = await fetch('/api/usage', { cache: 'no-store' }); if (r.ok) setLive({ allowance: (await r.json()) as Allowance }); } catch { /* keep the last one */ }
+}
+/** Mochi can't answer once today's messages are spent: pets and other free things wait too */
+export const outOfMessages = () => live.allowance?.left === 0;
+/** The server said no: say why, kindly, and with what to do next. */
+export function limitMessage(body: { error?: string; plan?: string; limit?: number | null }): string {
+  if (body.error === 'BUSY_TODAY') return 'BUSY_TODAY';
+  return body.plan === 'account' ? 'LIMIT_ACCOUNT' : 'LIMIT_GUEST';
+}
 export const useLive = () => useSyncExternalStore((cb) => { subs.add(cb); return () => { subs.delete(cb); }; }, () => live, () => live);
 
 let moodTimer: ReturnType<typeof setTimeout> | null = null;
@@ -53,6 +66,7 @@ export function watchSleep() {
 
 export async function checkConnection() {
   try { const r = await fetch('/api/tutor'); const j = await r.json(); setLive({ connected: !!j.connected }); } catch { setLive({ connected: false }); }
+  void refreshAllowance();
 }
 
 /* ---------- what the teacher sees ---------- */
@@ -117,6 +131,7 @@ export async function ask(view: string, text: string, show?: string): Promise<st
   try {
     const r = await fetch('/api/tutor', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: msgs, model: getState().model }) });
     if (r.status === 401) throw new Error('NO_KEY');
+    if (r.status === 429) { const j = await r.json().catch(() => ({})); throw new Error(limitMessage(j)); }
     if (!r.ok || !r.body) throw new Error('ERR_OTHER:' + r.status);
     const rd = r.body.getReader(); const dec = new TextDecoder();
     for (;;) {
@@ -129,9 +144,10 @@ export async function ask(view: string, text: string, show?: string): Promise<st
     }
   } catch (e) {
     const code = String((e as Error).message);
-    const msg = code === 'NO_KEY' ? 'NO_KEY' : code === 'ERR_KEY' ? 'Your API key was not accepted. Check .env.local.' : code === 'ERR_RATE' ? 'Too many requests right now. Wait a few seconds and try again.' : code === 'ERR_BUSY' ? 'The API is busy right now. Try again in a moment.' : 'Something went wrong: ' + code.replace('ERR_OTHER:', '');
+    const msg = /^(LIMIT_|BUSY_TODAY)/.test(code) ? code : code === 'NO_KEY' ? 'NO_KEY' : code === 'ERR_KEY' ? 'Your API key was not accepted. Check .env.local.' : code === 'ERR_RATE' ? 'Too many requests right now. Wait a few seconds and try again.' : code === 'ERR_BUSY' ? 'The API is busy right now. Try again in a moment.' : 'Something went wrong: ' + code.replace('ERR_OTHER:', '');
     setState((s) => { s.chats[key].pop(); });
-    setLive({ busy: false, stream: '', error: msg }); react('sad', 3000);
+    setLive({ busy: false, stream: '', error: msg }); react(msg.startsWith('LIMIT') ? 'encourage' : 'sad', 3000);
+    void refreshAllowance();
     return null;
   }
   const m = txt.match(MOOD_RE); const mood = m && (MOODS as readonly string[]).includes(m[1]) ? (m[1] as Mood) : 'happy';
@@ -142,6 +158,7 @@ export async function ask(view: string, text: string, show?: string): Promise<st
     if (note) { const n = note[1].trim(); if (n && !s.notes.includes(n)) s.notes = [...s.notes, n].slice(-15); }
   });
   setLive({ busy: false, stream: '' }); react(mood, 6000);
+  void refreshAllowance();
   return clean;
 }
 

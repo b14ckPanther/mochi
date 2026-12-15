@@ -2,7 +2,7 @@
 import { useSyncExternalStore } from 'react';
 import type { EditorHandle } from '@/components/CodeEditor';
 import { setState, getState } from './store';
-import { holdMood, react, sleepBlockers, type Mood } from './teacher';
+import { holdMood, limitMessage, react, refreshAllowance, sleepBlockers, type Mood } from './teacher';
 import { contextFor } from './teacher';
 import { play } from './sfx';
 
@@ -78,17 +78,21 @@ async function turn(userText: string) {
   if (s0.msgs.length > 46) { s0.msgs.length = 0; s0.msgs.push({ role: 'user', content: ctxBlock('We are continuing a live session that was getting long. Pick up from the current code. ' + userText) }); }
   else s0.msgs.push({ role: 'user', content: ctxBlock(userText) });
   set({ busy: true, waiting: false, error: null }); holdMood('thinking');
+  // the first call of the turn spends one message and hands back a pass for the rest of the turn
+  let pass: string | undefined;
   for (let i = 0; i < 14 && alive(sid); i++) {
-    let res: { content?: Block[]; stop_reason?: string; error?: string };
+    let res: { content?: Block[]; stop_reason?: string; error?: string; plan?: string; pass?: string };
     try {
-      const r = await fetch('/api/agent', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: s0.msgs, model: getState().model }) });
+      const r = await fetch('/api/agent', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: s0.msgs, model: getState().model, pass }) });
       res = await r.json();
+      if (r.status === 429 && (res.error === 'LIMIT' || res.error === 'BUSY_TODAY')) res = { error: limitMessage(res) };
+      if (res.pass) pass = res.pass;
     } catch (e) { res = { error: String(e) }; }
     if (!alive(sid)) return;
     if (res.error || !res.content) {
       s0.msgs.pop();
-      set({ busy: false, waiting: true, error: res.error === 'NO_KEY' ? 'Mochi is not connected. Add your API key to .env.local.' : res.error === 'ERR_RATE' ? 'Too many requests. Try again in a few seconds.' : res.error === 'ERR_BUSY' ? 'The API is busy. Try again in a moment.' : 'Something went wrong: ' + res.error });
-      react('sad', 2500); return;
+      set({ busy: false, waiting: true, error: /^(LIMIT_|BUSY_TODAY)/.test(res.error || '') ? res.error! : res.error === 'NO_KEY' ? 'Mochi is not connected. Add your API key to .env.local.' : res.error === 'ERR_RATE' ? 'Too many requests. Try again in a few seconds.' : res.error === 'ERR_BUSY' ? 'The API is busy. Try again in a moment.' : 'Something went wrong: ' + res.error });
+      react('sad', 2500); void refreshAllowance(); return;
     }
     s0.msgs.push({ role: 'assistant', content: res.content });
     for (const b of res.content) if (b.type === 'text' && String(b.text).trim()) push({ kind: 'say', text: String(b.text).replace(/^\s*\[mood:\w+\]\s*/, '') });
@@ -104,6 +108,7 @@ async function turn(userText: string) {
     s0.msgs.push({ role: 'user', content: results });
     if (stop) break;
   }
+  void refreshAllowance();
   if (alive(sid)) { set({ busy: false, waiting: true }); lastAgentAt = Date.now(); baseline = bridge?.editor()?.getValue() ?? ''; }
   if (alive(sid) && queued.length) { const next = queued.splice(0).join('\n'); void turn(next); }
 }

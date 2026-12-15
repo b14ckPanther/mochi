@@ -1,10 +1,11 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { TUTOR_SYSTEM } from '@/lib/prompt';
+import { charge, who } from '@/lib/limits';
+import { modelFor } from '@/lib/quota';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-const ALLOWED = new Set(['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5']);
 
 type Msg = { role: 'user' | 'assistant'; content: string };
 
@@ -17,12 +18,16 @@ export async function POST(req: Request) {
     return new Response('NO_KEY', { status: 401 });
   }
   const body = (await req.json()) as { messages: Msg[]; model?: string };
-  const model = body.model && ALLOWED.has(body.model) ? body.model : 'claude-opus-5-5';
+  const w = await who();
+  const model = modelFor(w.plan, body.model);
   const messages = (body.messages || [])
     .filter((m) => (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content.trim())
     .slice(-20);
   while (messages.length && messages[0].role !== 'user') messages.shift();
   if (!messages.length) return new Response('EMPTY', { status: 400 });
+  // one ask, one message
+  const paid = await charge(w, true);
+  if (!paid.ok) return Response.json(paid.body, { status: paid.status });
 
   const client = new Anthropic();
   const enc = new TextEncoder();
@@ -48,6 +53,7 @@ export async function POST(req: Request) {
         const status = (e as { status?: number }).status;
         const msg =
           status === 401 ? 'ERR_KEY' : status === 429 ? 'ERR_RATE' : status === 529 || status === 503 ? 'ERR_BUSY' : 'ERR_OTHER:' + String((e as Error).message || e);
+        await paid.refund();
         controller.enqueue(enc.encode(`\u0000${msg}`));
       } finally {
         controller.close();
