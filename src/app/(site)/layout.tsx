@@ -6,5 +6,10 @@ import { ViewTransition } from 'react';
  * or the app. The look of the fade lives in globals.css.
  */
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
-  return <ViewTransition>{children}</ViewTransition>;
+  return (
+    <>
+      <div className="site-notch" aria-hidden="true" />
+      <ViewTransition>{children}</ViewTransition>
+    </>
+  );
 }
