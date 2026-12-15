@@ -8,6 +8,14 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
+    # placeholders so sign-in renders its buttons in the browser tests; nothing here is a real secret
+    env:
+      BETTER_AUTH_SECRET: ci-only-placeholder-secret-not-used-anywhere-else
+      BETTER_AUTH_URL: http://localhost:4848
+      GOOGLE_CLIENT_ID: ci-placeholder
+      GOOGLE_CLIENT_SECRET: ci-placeholder
+      GITHUB_CLIENT_ID: ci-placeholder
+      GITHUB_CLIENT_SECRET: ci-placeholder
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
