@@ -73,8 +73,9 @@ Every lesson moves through five stages: the problem, a quiz on the approach, hin
 ### Also
 
 - **Python refresh.** Ten short drills for anyone who hasn't written loops by hand in a while.
+- **Python or JavaScript.** Pick the language you'll use in the real test. Both are graded against the same hidden tests.
 - **Real grading.** Visible samples, hidden tests generated from a reference solution, and one large input that fails slow code, with a time limit per test.
-- **Step through your code.** Run your own code line by line and watch every variable change.
+- **Step through your code.** Run your own Python line by line and watch every variable change.
 - **Select to explain.** Highlight any part of your code and Mochi explains what it does.
 - **Mock assessment.** Two problems, 70 minutes.
 - **Pattern cards** with spaced repetition, a complexity cheat sheet, and an interview kit with behavioural prompts.
@@ -124,7 +125,7 @@ flowchart LR
   subgraph B["Browser"]
     direction TB
     ED["Monaco editor<br/>Mochi types here"]
-    PY["Pyodide worker<br/>runs and grades Python"]
+    PY["Pyodide worker<br/>runs Python, builds every test"]
     AG["Agent loop<br/>runs Mochi's tools"]
     M3["three.js scene<br/>Mochi"]
     LS[("Local storage<br/>progress")]
@@ -192,7 +193,8 @@ src/
     __tests__/            unit tests
   db/                     the database schema (Drizzle)
 drizzle/                  migrations
-public/py-worker.js       the Python runner
+public/py-worker.js       the Python runner, and the tests for every language
+public/js-worker.js       the JavaScript runner
 scripts/                  reference solution checker
 ```
 
@@ -203,6 +205,8 @@ The parts that took the most thought.
 **The agent loop runs in the browser, not on the server.** Claude answers with tool calls. The browser runs each one against the editor and sends the result back, up to 14 steps per turn. The server route stays stateless and is the only place that reads the API key. Mochi's edits go through Monaco's edit stack, so you can undo them with Cmd+Z like your own typing. Thinking blocks are kept between turns, and long sessions restart from the current code instead of growing forever.
 
 **Grading can't freeze the tab.** Python runs in a Web Worker. Each test has a 2-second limit, and the whole run has a hard timeout that kills and restarts the worker, so `while True:` in your code costs you a test, not the page. Hidden tests come from a seeded generator, and the expected answers come from a reference solution.
+
+**One set of tests for every language.** Each problem is written once, in Python. For JavaScript, the Python worker builds the cases and the right answers from the reference, and a second worker runs the learner's function on exactly those cases, so the two languages can't drift apart. Answers are compared by value, so an array, a `Map` or a `Set` compares the way its Python version would.
 
 **The reference solutions are checked.** If a reference is wrong, correct code gets marked wrong, which is the worst bug a practice tool can have. `scripts/check_solutions.py` runs the trickiest ones against slow brute-force versions on 3,000 random inputs, in CI.
 
@@ -228,7 +232,7 @@ All three run in CI on every push, with a production build.
 
 ## Roadmap
 
-- More languages for the code editor (Java and C++)
+- More languages for the code editor (Java and C++). They need a compiler in the browser or a judge on a server
 - More lessons: graphs, dynamic programming and intervals
 - Recorded sessions you can replay
 
