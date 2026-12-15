@@ -560,6 +560,9 @@ export default function Landing() {
             </svg>
             <span>{!soundOn ? 'Sound off' : armed ? 'Sound on' : 'Tap for sound'}</span>
           </button>
+          <Link className="lp-nav-src" href="/plans">
+            Plans
+          </Link>
           <a className="lp-nav-src" href={SOURCE} target="_blank" rel="noopener noreferrer">
             Source
           </a>

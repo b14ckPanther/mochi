@@ -8,6 +8,7 @@ const LINKS = [
   { label: 'Source', href: 'https://github.com/b14ckPanther/mochi' },
 ];
 const POLICIES = [
+  { label: 'Plans', href: '/plans' },
   { label: 'Terms', href: '/terms' },
   { label: 'Privacy', href: '/privacy' },
   { label: 'Accessibility', href: '/accessibility' },

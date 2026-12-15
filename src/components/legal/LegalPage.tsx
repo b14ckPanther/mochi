@@ -4,6 +4,7 @@ export const UPDATED = '15 December 2026';
 export const CONTACT = 'nouraldenmousa.is@gmail.com';
 
 const PAGES = [
+  { href: '/plans', label: 'Plans' },
   { href: '/terms', label: 'Terms of Use' },
   { href: '/privacy', label: 'Privacy Policy' },
   { href: '/accessibility', label: 'Accessibility Statement' },
