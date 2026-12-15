@@ -7,6 +7,7 @@
  * The name is a real link the whole time, in its place and in the tab order. With reduced motion,
  * or with no 3D scene, there is no flip: the name is simply there.
  */
+import { GitHubIcon, GlobeIcon, LinkedInIcon, MailIcon } from '@/components/icons';
 import { useEffect, useRef, useState } from 'react';
 import { lp } from './store';
 
@@ -92,10 +93,10 @@ export default function Maker({ live }: { live: boolean }) {
         </a>
         <p className="lp-maker-bio">I build web apps. I made Mochi for my own interview practice, then cleaned it up so anyone can use it. The rest of my work is on my portfolio.</p>
         <ul className="lp-maker-links">
-          <li><a href={PORTFOLIO} target="_blank" rel="noopener noreferrer">Portfolio</a></li>
-          <li><a href="https://github.com/b14ckPanther" target="_blank" rel="noopener noreferrer">GitHub</a></li>
-          <li><a href="https://www.linkedin.com/in/nouraldenmousa/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
-          <li><a href="mailto:nouraldenmousa.is@gmail.com">nouraldenmousa.is@gmail.com</a></li>
+          <li><a href={PORTFOLIO} target="_blank" rel="noopener noreferrer"><GlobeIcon />Portfolio</a></li>
+          <li><a href="https://github.com/b14ckPanther" target="_blank" rel="noopener noreferrer"><GitHubIcon />GitHub</a></li>
+          <li><a href="https://www.linkedin.com/in/nouraldenmousa/" target="_blank" rel="noopener noreferrer"><LinkedInIcon />LinkedIn</a></li>
+          <li><a href="mailto:nouraldenmousa.is@gmail.com"><MailIcon />nouraldenmousa.is@gmail.com</a></li>
         </ul>
         {phase === 'done' ? (
           <p className="lp-chase-note" aria-live="polite">

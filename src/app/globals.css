@@ -620,3 +620,8 @@ aside[data-home='true'] .spill { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 1ms; animation-delay: 0ms; }
 }
+
+/* the maker's links carry a small mark each */
+.lp-maker-links a { display: inline-flex; align-items: center; gap: 9px; }
+.lp-maker-links a svg { opacity: 0.75; transition: opacity 0.25s, color 0.25s; }
+.lp-maker-links a:hover svg { opacity: 1; color: #d9a54c; }
