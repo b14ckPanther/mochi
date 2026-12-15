@@ -5,7 +5,7 @@ import { item, updItem, useAppState } from '@/lib/store';
 import { ask, react } from '@/lib/teacher';
 import { play } from '@/lib/sfx';
 import Workbench from '../Workbench';
-import { Btn, H1, H2, Html, DifficultyRow } from '../ui';
+import { Btn, H1, H2, Html, DifficultyRow, Kicker } from '../ui';
 
 const STAGES = ['Why it matters', 'The idea', 'Watch it run', 'Quick check', 'Your turn'];
 type L = (typeof LESSONS)[number];
@@ -23,86 +23,86 @@ export default function Lesson({ id }: { id: string }) {
 
   return (
     <article className="pb-32">
-      <div className="mb-3 text-[12px] uppercase tracking-[0.18em] text-mute">Lesson {l.n} of 10 · {l.pattern}</div>
-      <DifficultyRow d={l.diff} like={l.like} />
+      <Kicker><span>Lesson {l.n} of 10</span><span className="text-faint">·</span><span>{l.pattern}</span></Kicker>
       <H1>{l.title}</H1>
-      <div className="mb-10 mt-6 flex gap-1.5">
+      <DifficultyRow d={l.diff} like={l.like} />
+      <ol className="mb-14 mt-9 flex gap-2" aria-label="Lesson stages">
         {STAGES.map((t, i) => (
-          <div key={t} className="flex-1">
-            <div className={`h-[3px] rounded-full transition-colors duration-500 ${i < stage ? 'bg-text/70' : i === stage ? 'bg-accent' : 'bg-line'}`} />
-            <div className={`mt-2 text-[12px] ${i === stage ? 'text-text' : 'text-mute'}`}>{t}</div>
-          </div>
+          <li key={t} className="min-w-0 flex-1" aria-current={i === stage ? 'step' : undefined}>
+            <div className="stage-bar" data-s={i < stage ? 'done' : i === stage ? 'now' : 'next'}><i /></div>
+            <div className={`mt-2.5 text-[12.5px] transition-colors duration-500 ${i === stage ? 'whitespace-nowrap text-text' : `truncate max-sm:hidden ${i < stage ? 'text-soft' : 'text-faint'}`}`}><span className="t-num mr-1.5 text-[11.5px] text-faint max-sm:hidden">0{i + 1}</span>{t}</div>
+          </li>
         ))}
-      </div>
+      </ol>
 
-      <section id="st0" className="rise">
-        <p className="max-w-[680px] font-display text-[26px] font-bold leading-snug tracking-[-0.005em] text-text/95" dangerouslySetInnerHTML={{ __html: l.why }} />
+      <section id="st0" className="stage-in">
+        <p className="t-say max-w-[720px]" dangerouslySetInnerHTML={{ __html: l.why }} />
       </section>
 
-      {stage >= 1 && <section id="st1" className="rise">
-        <H2>The idea</H2>
+      {stage >= 1 && <section id="st1" className="stage-in">
+        <H2 n={2}>The idea</H2>
         <Html html={l.idea} className="max-w-[720px] text-[16.5px] text-text/90" />
-        <div className="mt-6 grid max-w-[760px] grid-cols-[120px_1fr] gap-x-6 gap-y-3 border-t border-line pt-5 text-[15px]">
-          <span className="text-mute">Brute force</span><span>{cx.brute}</span>
-          <span className="text-mute">Better</span><span className="text-accent">{cx.best}</span>
-          <span className="text-mute">Why</span><span>{cx.say}</span>
-        </div>
+        <dl className="rows mt-8 max-w-[760px] text-[15px]">
+          <div className="grid grid-cols-[110px_1fr] gap-x-6 py-3.5"><dt className="text-mute">Brute force</dt><dd className="text-soft">{cx.brute}</dd></div>
+          <div className="grid grid-cols-[110px_1fr] gap-x-6 py-3.5"><dt className="text-mute">Better</dt><dd className="lit font-medium">{cx.best}</dd></div>
+          <div className="grid grid-cols-[110px_1fr] gap-x-6 py-3.5"><dt className="text-mute">Why</dt><dd className="text-soft">{cx.say}</dd></div>
+        </dl>
       </section>}
 
-      {stage >= 2 && <section id="st2" className="rise">
-        <H2>Watch it run</H2>
-        <p className="mb-4 text-[14px] text-mute">Before each click, guess what happens next.</p>
-        <div className="rounded-2xl border border-line bg-panel p-7">
-          <div key={k} className="rise min-h-[90px] overflow-x-auto" dangerouslySetInnerHTML={{ __html: steps[k].html }} />
-          <pre className="mt-2 whitespace-pre-wrap font-mono text-[14.5px] text-accent/90">{steps[k].vars}</pre>
-          <p key={'s' + k} className="rise mt-4 border-l-2 border-accent pl-4 text-[15.5px] leading-relaxed">{steps[k].say}</p>
+      {stage >= 2 && <section id="st2" className="stage-in">
+        <H2 n={3}>Watch it run</H2>
+        <p className="-mt-1 mb-5 text-[14.5px] text-mute">Before each click, guess what happens next.</p>
+        <div className="sheet p-7 max-sm:p-5">
+          <div key={k} className="rise min-h-[90px] overflow-x-auto pt-1" dangerouslySetInnerHTML={{ __html: steps[k].html }} />
+          <pre className="mt-2 whitespace-pre-wrap font-mono text-[14.5px] text-hot/90">{steps[k].vars}</pre>
+          <p key={'s' + k} className="rise mt-5 border-l-2 border-hot/70 pl-4 text-[15.5px] leading-relaxed text-text">{steps[k].say}</p>
         </div>
-        <div className="mt-3 flex items-center gap-2">
+        <div className="mt-4 flex items-center gap-2">
           <Btn size="sm" onClick={() => setK(k - 1)} disabled={k === 0}>Back</Btn>
           <Btn size="sm" tone="primary" onClick={() => setK(k + 1)} disabled={k >= steps.length - 1}>Next step</Btn>
-          <span className="ml-2 text-[12.5px] text-mute">{k + 1} / {steps.length}</span>
+          <span className="t-num ml-3 text-[13px] text-mute"><span className="text-text">{k + 1}</span> / {steps.length}</span>
         </div>
       </section>}
 
-      {stage >= 3 && <section id="st3" className="rise">
-        <H2>Quick check</H2>
-        <p className="mb-4 max-w-[700px] text-[17px]">{l.quiz.q}</p>
-        <div className="grid max-w-[700px] gap-2">
+      {stage >= 3 && <section id="st3" className="stage-in">
+        <H2 n={4}>Quick check</H2>
+        <p className="mb-5 max-w-[700px] text-[17.5px] leading-relaxed">{l.quiz.q}</p>
+        <div className="grid max-w-[720px] gap-2">
           {l.quiz.opts.map((o: string, i: number) => {
             const chosen = it.quiz === i; const right = it.quiz !== null && i === l.quiz.ans;
             return <button key={i} onClick={() => { updItem(id, (x) => { x.quiz = i; }); react(i === l.quiz.ans ? 'celebrate' : 'encourage', 3500); play(i === l.quiz.ans ? 'pass' : 'fail'); }}
-              className={`rounded-xl border px-5 py-3.5 text-left text-[15px] transition cursor-pointer ${right ? 'border-good/60 bg-good/10' : chosen ? 'border-bad/60 bg-bad/10' : 'border-line bg-panel hover:border-[#3a3a3d]'}`}>{o}</button>;
+              className={`group flex items-baseline gap-4 rounded-[18px] px-5 py-4 text-left text-[15px] transition duration-300 cursor-pointer ${right ? 'bg-good/[0.08] shadow-[inset_0_0_0_1px_rgb(159_201_154/0.5),0_0_30px_-10px_rgb(159_201_154/0.4)]' : chosen ? 'bg-bad/[0.07] shadow-[inset_0_0_0_1px_rgb(224_138_122/0.5)]' : 'sheet hover:bg-white/[0.05]'}`}><span className={`t-num text-[13px] ${right ? 'text-good' : chosen ? 'text-bad' : 'text-faint group-hover:text-hot'}`}>{String.fromCharCode(65 + i)}</span><span>{o}</span></button>;
           })}
         </div>
-        {it.quiz !== null && <p className="rise mt-4 max-w-[700px] border-l-2 border-accent pl-4 text-[15px] leading-relaxed"><span className="font-medium">{it.quiz === l.quiz.ans ? 'Right. ' : 'Not quite. '}</span>{l.quiz.why}</p>}
+        {it.quiz !== null && <p className="rise mt-5 max-w-[720px] border-l-2 border-hot/70 pl-4 text-[15.5px] leading-relaxed text-soft"><span className="font-medium text-text">{it.quiz === l.quiz.ans ? 'Right. ' : 'Not quite. '}</span>{l.quiz.why}</p>}
       </section>}
 
-      {stage >= 4 && <section id="st4" className="rise">
-        <H2>Your turn</H2>
-        <div className="rounded-2xl border border-line bg-panel p-6"><Html html={l.statement} className="text-[15.5px]" /></div>
+      {stage >= 4 && <section id="st4" className="stage-in">
+        <H2 n={5}>Your turn</H2>
+        <div className="sheet-lit p-7 max-sm:p-5"><Html html={l.statement} className="text-[15.5px]" /></div>
 
-        <h3 className="mb-2 mt-8 text-[15px] font-medium">Your approach <span className="font-normal text-mute">· any language, pseudocode is fine</span></h3>
+        <h3 className="mb-3 mt-10 text-[15px] font-medium">Your approach <span className="font-normal text-mute">· any language, pseudocode is fine</span></h3>
         <textarea value={it.approach} onChange={(e) => updItem(id, (x) => { x.approach = e.target.value; })} rows={4}
           placeholder="go through the list once... keep a dict of... if ... then ..."
-          className="w-full rounded-2xl border border-line bg-[#0e0e0f] px-5 py-4 font-mono text-[15px] leading-relaxed outline-none placeholder:text-faint focus:border-[#3a3a3d]" />
-        <div className="mt-2 flex flex-wrap items-center gap-2">
+          className="field field-mono" />
+        <div className="mt-3 flex flex-wrap items-center gap-2">
           <Btn size="sm" onClick={() => { if (!it.approach.trim()) return; ask(s.view, "Here is my approach. Does the idea work? Is it fast enough? Don't write the code for me.", 'Check my approach'); }} disabled={!it.approach.trim()}>Check my approach with Mochi</Btn>
           <Btn size="sm" tone="ghost" disabled={it.hints >= 3} onClick={() => { updItem(id, (x) => { x.hints++; }); react('thinking', 2500); play('hint'); }}>Unlock a hint · {it.hints}/3</Btn>
         </div>
-        {it.hints > 0 && <div className="mt-3 space-y-2">{l.hints.slice(0, it.hints).map((h: string, i: number) => <div key={i} className="rise rounded-xl border border-dashed border-line px-4 py-3 text-[14.5px]"><span className="mr-2 text-mute">Hint {i + 1}</span><span className="prose-t" dangerouslySetInnerHTML={{ __html: h }} /></div>)}</div>}
+        {it.hints > 0 && <div className="mt-4 space-y-2">{l.hints.slice(0, it.hints).map((h: string, i: number) => <div key={i} className="rise flex gap-3 rounded-[18px] bg-hot/[0.045] px-5 py-3.5 text-[14.5px] leading-relaxed shadow-[inset_0_0_0_1px_rgb(255_164_94/0.16)]"><span className="t-num shrink-0 pt-px text-[13px] text-hot">Hint {i + 1}</span><span className="prose-t" dangerouslySetInnerHTML={{ __html: h }} /></div>)}</div>}
 
-        <div className="mt-8"><Workbench g={{ id: l.id, samples: l.samples, gen: l.gen }} stateId={id} stub={l.stub} title={l.title} isLesson /></div>
+        <div className="mt-12"><Workbench g={{ id: l.id, samples: l.samples, gen: l.gen }} stateId={id} stub={l.stub} title={l.title} isLesson /></div>
 
-        <h3 className="mb-1 mt-10 text-[15px] font-medium">Say it like in the interview</h3>
-        <p className="mb-2 text-[13.5px] text-mute">Time and space complexity, and one sentence of why. Interviewers always ask.</p>
+        <h3 className="mb-1 mt-14 font-display text-[22px] font-extrabold tracking-[-0.02em]">Say it like in the interview</h3>
+        <p className="mb-4 text-[14px] text-mute">Time and space complexity, and one sentence of why. Interviewers always ask.</p>
         <textarea value={it.explain} onChange={(e) => updItem(id, (x) => { x.explain = e.target.value; })} rows={3}
           placeholder="Time: O(…) because …   Space: O(…) because …"
-          className="w-full rounded-2xl border border-line bg-[#0e0e0f] px-5 py-4 font-mono text-[15px] leading-relaxed outline-none placeholder:text-faint focus:border-[#3a3a3d]" />
-        <div className="mt-2"><Btn size="sm" disabled={!it.explain.trim()} onClick={() => ask(s.view, 'Check my complexity explanation, the way an interviewer would hear it.', 'Check my complexity')}>Check it with Mochi</Btn></div>
+          className="field field-mono" />
+        <div className="mt-3"><Btn size="sm" disabled={!it.explain.trim()} onClick={() => ask(s.view, 'Check my complexity explanation, the way an interviewer would hear it.', 'Check my complexity')}>Check it with Mochi</Btn></div>
       </section>}
 
-      {stage < 3 && <div className="mt-10"><Btn tone="primary" onClick={() => advance(stage + 1)}>{['I see why. Show me the idea', 'Got it. Show me it running', 'Done watching. Quick check'][stage]}</Btn></div>}
-      {stage === 3 && it.quiz !== null && <div className="mt-8"><Btn tone="primary" onClick={() => advance(4)}>Let me solve it</Btn></div>}
+      {stage < 3 && <div className="mt-12"><Btn tone="primary" onClick={() => advance(stage + 1)}>{['I see why. Show me the idea', 'Got it. Show me it running', 'Done watching. Quick check'][stage]}</Btn></div>}
+      {stage === 3 && it.quiz !== null && <div className="mt-10"><Btn tone="primary" onClick={() => advance(4)}>Let me solve it</Btn></div>}
     </article>
   );
 }

@@ -42,17 +42,17 @@ export function useBoard(editor: RefObject<EditorHandle | null>) {
   const close = () => { run.current++; editor.current?.exitDemo(); setSteps(null); react('encourage', 3000); };
 
   const ui = steps ? (
-    <div className="rise mb-3 rounded-2xl border border-accent/35 bg-[#151110] p-4">
-      <div className="mb-2 flex items-center justify-between">
-        <div className="flex items-center gap-3 text-[13px] text-mute"><span className="font-medium text-text">{title}</span><span>step {i + 1} of {steps.length}</span></div>
+    <div className="rise sheet-lit mb-4 p-5">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-3 text-[13px] text-mute"><span className="glow-dot" /><span className="font-medium text-text">{title}</span><span className="t-num">step {i + 1} of {steps.length}</span></div>
         <div className="flex items-center gap-1.5">
-          <select value={speed} onChange={(e) => setSpeed(e.target.value as keyof typeof SPEED)} className="rounded-lg border border-line bg-raise px-2 py-1 text-[12px] text-mute outline-none">
+          <select value={speed} onChange={(e) => setSpeed(e.target.value as keyof typeof SPEED)} aria-label="Typing speed" className="select">
             <option value="slow">Slow</option><option value="normal">Normal</option><option value="fast">Fast</option>
           </select>
-          <button className="rounded-lg border border-line bg-raise px-2.5 py-1 text-[12.5px] hover:border-[#3a3a3d] disabled:opacity-40 cursor-pointer" disabled={i === 0} onClick={() => { setPlaying(false); show(steps, i - 1, false); }}>Back</button>
-          <button className="rounded-lg border border-line bg-raise px-2.5 py-1 text-[12.5px] hover:border-[#3a3a3d] cursor-pointer" onClick={() => { if (typing) editor.current?.stopDemo(); else setPlaying((p) => !p); }}>{typing ? 'Skip typing' : playing ? 'Pause' : 'Play'}</button>
-          <button className="rounded-lg border border-line bg-raise px-2.5 py-1 text-[12.5px] hover:border-[#3a3a3d] disabled:opacity-40 cursor-pointer" disabled={i >= steps.length - 1 || typing} onClick={() => { setPlaying(false); show(steps, i + 1, true); }}>Next</button>
-          <button className="rounded-lg bg-accent px-3 py-1 text-[12.5px] font-medium text-[#1a0d08] cursor-pointer" onClick={close}>Back to my code</button>
+          <button className="btn btn-xs" disabled={i === 0} onClick={() => { setPlaying(false); show(steps, i - 1, false); }}>Back</button>
+          <button className="btn btn-xs" onClick={() => { if (typing) editor.current?.stopDemo(); else setPlaying((p) => !p); }}>{typing ? 'Skip typing' : playing ? 'Pause' : 'Play'}</button>
+          <button className="btn btn-xs" disabled={i >= steps.length - 1 || typing} onClick={() => { setPlaying(false); show(steps, i + 1, true); }}>Next</button>
+          <button className="btn btn-primary btn-xs" onClick={close}>Back to my code</button>
         </div>
       </div>
       <div key={i} className="rise prose-t text-[15px] leading-relaxed" dangerouslySetInnerHTML={{ __html: mdToHtml(steps[i].say || '…') }} />

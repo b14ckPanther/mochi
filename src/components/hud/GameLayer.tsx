@@ -87,17 +87,17 @@ function AllPass({ title, tests, onDone }: { title: string; tests: number; onDon
       <div
         data-burst
         className="absolute left-1/2 top-1/2 h-[70vmin] w-[70vmin] -translate-x-1/2 -translate-y-1/2 rounded-full"
-        style={{ background: 'radial-gradient(circle, rgba(217,119,87,.55) 0%, rgba(217,119,87,.12) 40%, transparent 70%)' }}
+        style={{ background: 'radial-gradient(circle, rgba(255,164,94,.55) 0%, rgba(217,119,87,.14) 40%, transparent 70%)' }}
       />
       <div data-stage className="relative w-full max-w-[1400px] px-6 text-center">
-        <div data-meta className="mb-4 font-mono text-xs uppercase tracking-[0.3em] text-mute">
+        <div data-meta className="mb-5 text-[15px] text-soft">
           {title}
         </div>
         <h2
-          className="font-display font-extrabold leading-[0.9] tracking-tight text-text"
+          className="font-display font-extrabold leading-[0.9] tracking-[-0.045em] text-[#fff4e8] [text-shadow:0_0_40px_rgb(255_140_70/0.55)]"
           style={{ fontSize: 'clamp(3rem, 12vw, 10rem)' }}
         >
-          <Letters text="ALL TESTS PASS" />
+          <Letters text="All tests pass" />
         </h2>
         <div data-line className="mx-auto mt-6 h-px w-full max-w-[900px]" style={{ background: ACCENT, boxShadow: '0 0 18px rgba(217,119,87,.8)' }} />
         <div data-meta data-count className="mt-5 font-mono text-2xl tracking-widest" style={{ color: ACCENT }}>
@@ -189,11 +189,11 @@ function LevelUp({ level, onDone }: { level: number; onDone: () => void }) {
         />
       ))}
       <div data-stage className="relative text-center">
-        <div data-eyebrow className="mb-3 font-mono text-xs uppercase text-mute" style={{ letterSpacing: '0.35em' }}>
+        <div data-eyebrow className="mb-4 text-[15px] text-soft">
           Level up
         </div>
-        <h2 className="font-display font-extrabold leading-[0.9] tracking-tight text-text" style={{ fontSize: 'clamp(4rem, 15vw, 12rem)' }}>
-          <Letters text={`LEVEL ${level}`} />
+        <h2 className="font-display font-extrabold leading-[0.9] tracking-[-0.045em] text-[#fff4e8] [text-shadow:0_0_40px_rgb(255_140_70/0.55)]" style={{ fontSize: 'clamp(4rem, 15vw, 12rem)' }}>
+          <Letters text={`Level ${level}`} />
         </h2>
         <div data-line className="mx-auto mt-5 h-px w-48" style={{ background: ACCENT, boxShadow: '0 0 14px rgba(217,119,87,.8)' }} />
       </div>
@@ -256,9 +256,9 @@ function AchCard({ a, onDone }: { a: Ach; onDone: () => void }) {
     return () => ctx.revert();
   }, []);
   return (
-    <div ref={ref} className="relative w-[min(92vw,380px)] overflow-hidden rounded-xl border border-line bg-panel px-5 py-4 opacity-0 shadow-[0_20px_60px_-20px_rgba(0,0,0,.8)]">
+    <div ref={ref} className="sheet-lit relative w-[min(92vw,380px)] overflow-hidden !bg-[#151211] px-5 py-4 opacity-0 shadow-[0_20px_60px_-20px_rgba(0,0,0,.8)]">
       <div data-hair className="absolute inset-x-0 top-0 h-px origin-left" style={{ background: ACCENT }} />
-      <div className="mb-1 font-mono text-[10px] uppercase tracking-[0.3em]" style={{ color: ACCENT }}>
+      <div className="mb-1 text-[12.5px] text-hot">
         Achievement
       </div>
       <div className="font-display text-xl font-extrabold leading-tight text-text">{a.title}</div>
@@ -283,11 +283,11 @@ function Streak({ count }: { count: number }) {
     return () => ctx.revert();
   }, [count]);
   return (
-    <div ref={ref} className="absolute bottom-6 right-6 flex items-center gap-2 rounded-full border border-line bg-panel px-4 py-2 opacity-0">
+    <div ref={ref} className="sheet absolute bottom-6 right-6 flex items-center gap-2 !rounded-full !bg-[#151211] px-4 py-2 opacity-0">
       <span data-glow className="absolute inset-0 rounded-full" style={{ boxShadow: `0 0 0 1px ${ACCENT}` }} />
-      <span className="h-2 w-2" style={{ background: ACCENT }} />
+      <span className="glow-dot" />
       <span className="font-display text-lg font-extrabold leading-none text-text">{count}</span>
-      <span className="font-mono text-xs uppercase tracking-widest text-mute">in a row</span>
+      <span className="text-[13px] text-mute">in a row</span>
     </div>
   );
 }

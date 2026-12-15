@@ -27,14 +27,14 @@ export function ConfirmHost() {
   }, [ask]);
   if (!ask) return null;
   return (
-    <div className={`fixed inset-0 z-[200] flex items-center justify-center bg-black/55 backdrop-blur-[3px] transition-opacity duration-200 ${shown ? 'opacity-100' : 'opacity-0'}`} onPointerDown={(e) => { if (e.target === e.currentTarget) close(false); }}>
+    <div className={`fixed inset-0 z-[200] flex items-center justify-center bg-black/65 backdrop-blur-[4px] transition-opacity duration-200 ${shown ? 'opacity-100' : 'opacity-0'}`} onPointerDown={(e) => { if (e.target === e.currentTarget) close(false); }}>
       <div role="alertdialog" aria-modal="true" aria-label={ask.text}
-        className={`w-[min(420px,90vw)] rounded-2xl border border-line bg-panel p-6 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.8)] transition-transform duration-200 ${shown ? 'translate-y-0 scale-100' : 'translate-y-2 scale-[0.98]'}`}>
-        <div className="mb-1 font-mono text-[11px] uppercase tracking-[0.18em] text-accent">Mochi asks</div>
-        <p className="text-[15.5px] leading-relaxed text-text">{ask.text}</p>
-        <div className="mt-6 flex justify-end gap-2">
-          <button onClick={() => close(false)} className="rounded-xl px-4 py-2 text-[14px] text-mute transition hover:text-text cursor-pointer">{ask.cancel}</button>
-          <button ref={okBtn} onClick={() => close(true)} className="rounded-xl bg-accent px-4 py-2 text-[14px] font-medium text-ink transition hover:brightness-110 cursor-pointer">{ask.ok}</button>
+        className={`sheet-lit w-[min(440px,90vw)] !bg-[#141211] p-7 shadow-[0_40px_100px_-20px_rgba(0,0,0,0.9)] transition duration-300 ease-glow ${shown ? 'translate-y-0 scale-100' : 'translate-y-3 scale-[0.97]'}`}>
+        <div className="mb-3 flex items-center gap-2 text-[13px] text-hot"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" className="sprout" strokeWidth={3.2}><path d="M12 2.6v18.8M3.9 7.3l16.2 9.4M3.9 16.7l16.2-9.4" /></svg>Mochi asks</div>
+        <p className="font-display text-[22px] font-bold leading-[1.2] tracking-[-0.015em] text-text">{ask.text}</p>
+        <div className="mt-8 flex flex-wrap justify-end gap-2">
+          <button onClick={() => close(false)} className="btn btn-ghost btn-sm">{ask.cancel}</button>
+          <button ref={okBtn} onClick={() => close(true)} className="btn btn-primary btn-sm">{ask.ok}</button>
         </div>
       </div>
     </div>
