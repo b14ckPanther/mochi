@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Mochi · OA tutor',
+  title: { default: 'Mochi', template: '%s · Mochi' },
   description: 'Practice for coding online assessments, with a 3D teacher that codes next to you.',
   applicationName: 'Mochi',
   appleWebApp: { capable: true, title: 'Mochi', statusBarStyle: 'black-translucent' },
