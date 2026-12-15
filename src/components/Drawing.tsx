@@ -77,7 +77,7 @@ export default function Drawing({ code, title, maxH = 190 }: { code: string; tit
         <button onClick={() => setBig((b) => !b)} className="btn btn-ghost btn-xs !py-1">{big ? 'Close' : 'Enlarge'}</button>
       </figcaption>
       {err ? <pre className="max-h-[190px] overflow-auto whitespace-pre-wrap p-4 font-mono text-[12.5px] text-mute">{code}</pre>
-        : <div ref={box} key={big ? 'big' : 'card'} className={`mochi-drawing flex justify-center overflow-y-auto overflow-x-hidden p-3 ${big ? 'min-h-0 flex-1' : ''}`}
+        : <div ref={box} key={big ? 'big' : 'card'} className={`mochi-drawing flex justify-center overflow-y-auto overflow-x-hidden p-3 ${big ? 'min-h-0 flex-1 items-center' : ''}`}
             style={big ? undefined : { height: svg ? undefined : 64, maxHeight: maxH }} role="img" aria-label={title || 'Diagram'} />}
     </figure>
   );
