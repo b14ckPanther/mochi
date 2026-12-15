@@ -43,7 +43,7 @@ export default function Workbench({ g, stateId, stub, title, isLesson = false, t
     else if ('timeout' in r) { react('nervous', 5000); play('slow'); }
     else { react('encourage', 5000); play('fail'); }
     const text = summary(r, only);
-    if (!byAgent) notifyRun(text, only);
+    notifyRun(text, only, sc.pass === sc.total, byAgent);
     return text;
   }
   async function stepThrough() {

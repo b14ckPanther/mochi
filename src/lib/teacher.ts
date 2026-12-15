@@ -20,6 +20,9 @@ export async function refreshAllowance() {
 }
 /** Mochi can't answer once today's messages are spent: pets and other free things wait too */
 export const outOfMessages = () => live.allowance?.left === 0;
+/** Why the last ask failed, if it did (read right after ask() returns null). */
+export const lastAskError = () => live.error;
+export const isAsking = () => live.busy;
 /** The server said no: say why, kindly, and with what to do next. */
 export function limitMessage(body: { error?: string; plan?: string; limit?: number | null }): string {
   if (body.error === 'BUSY_TODAY') return 'BUSY_TODAY';

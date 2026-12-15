@@ -2,10 +2,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { CX, LESSONS } from '@/lib/content';
 import { item, updItem, useAppState } from '@/lib/store';
-import { ask, react } from '@/lib/teacher';
+import { ask, isAsking, lastAskError, outOfMessages, react, useLive } from '@/lib/teacher';
 import { play } from '@/lib/sfx';
 import Workbench from '../Workbench';
-import { Btn, H1, H2, Html, DifficultyRow, Kicker } from '../ui';
+import { Btn, H1, H2, Html, DifficultyRow, Kicker, mdToHtml } from '../ui';
 
 const STAGES = ['Why it matters', 'The idea', 'Watch it run', 'Quick check', 'Your turn'];
 type L = (typeof LESSONS)[number];
@@ -98,11 +98,53 @@ export default function Lesson({ id }: { id: string }) {
         <textarea value={it.explain} onChange={(e) => updItem(id, (x) => { x.explain = e.target.value; })} rows={3}
           placeholder="Time: O(…) because …   Space: O(…) because …"
           className="field field-mono" />
-        <div className="mt-3"><Btn size="sm" disabled={!it.explain.trim()} onClick={() => ask(s.view, 'Check my complexity explanation, the way an interviewer would hear it.', 'Check my complexity')}>Check it with Mochi</Btn></div>
+        <ExplainCheck view={s.view} answer={it.explain} />
       </section>}
 
       {stage < 3 && <div className="mt-12"><Btn tone="primary" onClick={() => advance(stage + 1)}>{['I see why. Show me the idea', 'Got it. Show me it running', 'Done watching. Quick check'][stage]}</Btn></div>}
       {stage === 3 && it.quiz !== null && <div className="mt-10"><Btn tone="primary" onClick={() => advance(4)}>Let me solve it</Btn></div>}
     </article>
+  );
+}
+
+/** Why an ask could not go out, in words the learner can act on. */
+function whyNot(code: string | null): string {
+  if (!code) return 'Mochi could not answer just now. Try again in a moment.';
+  if (code === 'LIMIT_GUEST') return 'That was today\'s last free message. Sign in free for 15 a day, or come back tomorrow.';
+  if (code === 'LIMIT_ACCOUNT') return 'That was all your Mochi messages for today. Mochi is back tomorrow.';
+  if (code === 'BUSY_TODAY') return 'Mochi is resting for today. It\'s back tomorrow.';
+  if (code === 'NO_KEY') return 'Mochi is not connected. Add your API key to .env.local.';
+  return code;
+}
+
+/**
+ * Checks the interview answer right here, under the box, so the feedback shows up
+ * wherever Mochi is: in the panel, out on the page, or busy in a live session.
+ */
+function ExplainCheck({ view, answer }: { view: string; answer: string }) {
+  const live = useLive();
+  const [st, setSt] = useState<{ phase: 'idle' | 'thinking' | 'done' | 'error'; text: string }>({ phase: 'idle', text: '' });
+  useEffect(() => setSt({ phase: 'idle', text: '' }), [view]);
+  async function check() {
+    const a = answer.trim(); if (!a) return;
+    if (outOfMessages()) { setSt({ phase: 'error', text: whyNot(live.allowance?.plan === 'guest' ? 'LIMIT_GUEST' : 'LIMIT_ACCOUNT') }); return; }
+    if (isAsking()) { setSt({ phase: 'error', text: 'Mochi is still answering your last question. Try again when it\'s done.' }); return; }
+    setSt({ phase: 'thinking', text: '' });
+    const reply = await ask(view, `Check my complexity explanation, the way an interviewer would hear it. My answer: "${a}"`, 'Check my complexity');
+    setSt(reply ? { phase: 'done', text: reply } : { phase: 'error', text: whyNot(lastAskError()) });
+  }
+  const thinking = st.phase === 'thinking';
+  const streamed = thinking ? live.stream.replace(/^\s*\[mood:\w+\]\s*/, '').replace(/\n?NOTE:[^\n]*$/, '').trim() : '';
+  return (
+    <div className="mt-3">
+      <Btn size="sm" disabled={!answer.trim() || thinking} aria-busy={thinking} onClick={check}>{thinking ? 'Mochi is checking…' : st.phase === 'done' ? 'Check it again' : 'Check it with Mochi'}</Btn>
+      <div aria-live="polite">
+        {thinking && !streamed && <p className="pulse mt-4 text-[14px] text-mute">Mochi is reading your answer…</p>}
+        {(streamed || st.phase === 'done') && <div className="rise mt-4 max-w-[720px] border-l-2 border-hot/70 pl-4 text-[15px] leading-relaxed">
+          <div className="mb-1 text-[13px] text-mute">Mochi says</div>
+          <div className="prose-t" dangerouslySetInnerHTML={{ __html: mdToHtml(streamed || st.text) }} /></div>}
+        {st.phase === 'error' && <p role="alert" className="rise mt-4 max-w-[720px] text-[14px] text-bad">{st.text}</p>}
+      </div>
+    </div>
   );
 }

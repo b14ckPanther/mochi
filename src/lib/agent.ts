@@ -21,7 +21,8 @@ export type FeedItem =
   | { kind: 'turn'; task: string; minutes?: number };
 type Block = { type: string; [k: string]: unknown };
 type Msg = { role: 'user' | 'assistant'; content: string | Block[] };
-type Session = { id: number; view: string; mode: 'guide' | 'solve'; msgs: Msg[]; feed: FeedItem[]; busy: boolean; waiting: boolean; error: string | null };
+/** solved: the code passed the full hidden suite, so Mochi wraps up and hands out no more tasks */
+type Session = { id: number; view: string; mode: 'guide' | 'solve'; msgs: Msg[]; feed: FeedItem[]; busy: boolean; waiting: boolean; error: string | null; solved: boolean; draws: number };
 let session: Session | null = null;
 const subs = new Set<() => void>();
 const emit = () => subs.forEach((f) => f());
@@ -48,7 +49,12 @@ async function runTool(name: string, input: Record<string, unknown>): Promise<{ 
   switch (name) {
     case 'say': { push({ kind: 'say', text: String(input.text || '').replace(/^\s*\[mood:\w+\]\s*/, '') }); react((input.mood as Mood) || 'talking', 5000); return { text: 'said' }; }
     case 'point': { const lines = (input.lines as number[]) || []; ed?.agentMark(lines, String(input.note || '')); holdMood('pointing'); if (lines.length) { sparkFocus.line = Math.min(...lines); sparkFocus.until = Date.now() + 6000; } push({ kind: 'act', text: `Pointed at line${lines.length > 1 ? 's' : ''} ${lines.join(', ')}` }); return { text: 'highlighted' }; }
-    case 'draw': { const c = String(input.mermaid || '').trim(); if (!c) return { text: 'nothing to draw' }; push({ kind: 'draw', code: c, title: String(input.title || '') }); holdMood('pointing'); await new Promise((r) => setTimeout(r, 1600)); return { text: 'drawn. The learner can see it next to their code.' }; }
+    case 'draw': { const c = String(input.mermaid || '').trim(); if (!c) return { text: 'nothing to draw' };
+      // drawings are rare: one per turn, a few per session, none once it's solved
+      const no = session?.solved ? 'the problem is already solved' : drewThisTurn ? 'you already drew this turn' : (session?.draws ?? 0) >= MAX_DRAWS ? `you already drew ${MAX_DRAWS} times this session` : '';
+      if (no) return { text: `Not drawn: ${no}. Say it in words instead.` };
+      drewThisTurn = true; set({ draws: (session?.draws ?? 0) + 1 });
+      push({ kind: 'draw', code: c, title: String(input.title || '') }); holdMood('pointing'); await new Promise((r) => setTimeout(r, 1200)); return { text: 'drawn. The learner can see it in the panel.' }; }
     case 'clear_marks': { ed?.agentClearMarks(); return { text: 'cleared' }; }
     case 'write': { if (!ed) return { text: 'no editor' }; const at = Number(input.before_line) || 1; const c = String(input.code || '');
       push({ kind: 'act', text: `Typing ${c.split('\n').length} line${c.split('\n').length > 1 ? 's' : ''} at line ${at}` }); holdMood('pointing');
@@ -58,14 +64,21 @@ async function runTool(name: string, input: Record<string, unknown>): Promise<{ 
       ed.agentDelete(a, b); await ed.agentInsert(a, String(input.code || '')); return { text: 'done.\n' + code() }; }
     case 'delete_lines': { if (!ed) return { text: 'no editor' }; ed.agentDelete(Number(input.start_line), Number(input.end_line)); push({ kind: 'act', text: `Deleted lines ${input.start_line}–${input.end_line}` }); return { text: 'done.\n' + code() }; }
     case 'run_tests': { if (!bridge) return { text: 'no tests here' }; const only = !!input.samples_only; push({ kind: 'act', text: only ? 'Running the samples' : 'Running all tests' }); holdMood('thinking');
-      const r = await bridge.run(only); push({ kind: 'act', text: r.split('\n')[0] }); return { text: r }; }
-    case 'your_turn': { push({ kind: 'turn', task: String(input.task || ''), minutes: input.minutes as number | undefined }); react('encourage', 3000); return { text: 'waiting for the learner', stop: true }; }
+      const r = await bridge.run(only); push({ kind: 'act', text: r.split('\n')[0] });
+      return { text: session?.solved && !only ? r + '\n' + SOLVED_NOTE : r }; }
+    case 'your_turn': {
+      // once it's solved there is nothing left to hand out: the task is dropped, not shown
+      if (session?.solved) return { text: 'The problem is solved, so no task was shown. Say anything else with say.', stop: true };
+      push({ kind: 'turn', task: String(input.task || ''), minutes: input.minutes as number | undefined }); react('encourage', 3000); return { text: 'waiting for the learner', stop: true }; }
     case 'stay_quiet': return { text: 'ok', stop: true };
   }
   return { text: 'unknown tool' };
 }
 
 /* ---------- the loop ---------- */
+const MAX_DRAWS = 3;
+let drewThisTurn = false;
+const SOLVED_NOTE = 'ALL TESTS PASSED. The problem is fully solved. Wrap up now: one or two warm sentences of well done (you may name the complexity in a few words, and invite them to say it in the "Say it like in the interview" box). Then call stay_quiet. Do not call your_turn, do not draw, and give no new task.';
 let nextId = 1;
 const queued: string[] = [];
 sleepBlockers.push(() => !!session?.busy);
@@ -77,7 +90,7 @@ async function turn(userText: string) {
   const s0 = session; const sid = s0.id;
   if (s0.msgs.length > 46) { s0.msgs.length = 0; s0.msgs.push({ role: 'user', content: ctxBlock('We are continuing a live session that was getting long. Pick up from the current code. ' + userText) }); }
   else s0.msgs.push({ role: 'user', content: ctxBlock(userText) });
-  set({ busy: true, waiting: false, error: null }); holdMood('thinking');
+  set({ busy: true, waiting: false, error: null }); holdMood('thinking'); drewThisTurn = false;
   // the first call of the turn spends one message and hands back a pass for the rest of the turn
   let pass: string | undefined;
   for (let i = 0; i < 14 && alive(sid); i++) {
@@ -95,7 +108,9 @@ async function turn(userText: string) {
       react('sad', 2500); void refreshAllowance(); return;
     }
     s0.msgs.push({ role: 'assistant', content: res.content });
-    for (const b of res.content) if (b.type === 'text' && String(b.text).trim()) push({ kind: 'say', text: String(b.text).replace(/^\s*\[mood:\w+\]\s*/, '') });
+    // plain text only shows when there is no say call too, so the same words don't appear twice
+    const says = res.content.some((b) => b.type === 'tool_use' && b.name === 'say');
+    if (!says) for (const b of res.content) if (b.type === 'text' && String(b.text).trim()) push({ kind: 'say', text: String(b.text).replace(/^\s*\[mood:\w+\]\s*/, '') });
     const uses = res.content.filter((b) => b.type === 'tool_use');
     if (!uses.length) break;
     const results: Block[] = []; let stop = false;
@@ -114,7 +129,7 @@ async function turn(userText: string) {
 }
 
 export function startSession(view: string, mode: 'guide' | 'solve') {
-  session = { id: nextId++, view, mode, msgs: [], feed: [], busy: false, waiting: false, error: null };
+  session = { id: nextId++, view, mode, msgs: [], feed: [], busy: false, waiting: false, error: null, solved: false, draws: 0 };
   emit(); play('open'); startWatching();
   setState((x) => { x.roam = true; });
   turn(mode === 'guide'
@@ -133,7 +148,7 @@ let lastAgentAt = 0, lastEditAt = 0, baseline = '', lastSeen = '';
 function startWatching() {
   stopWatching(); lastAgentAt = Date.now(); lastEditAt = Date.now(); baseline = lastSeen = bridge?.editor()?.getValue() ?? '';
   watchT = setInterval(() => {
-    if (!session || session.busy || !session.waiting || !bridge) return;
+    if (!session || session.busy || !session.waiting || session.solved || !bridge) return;
     const now = Date.now(); const cur = bridge.editor()?.getValue() ?? '';
     if (cur !== lastSeen) { lastSeen = cur; lastEditAt = now; return; }
     if (now - lastAgentAt < 40000) return;
@@ -142,7 +157,17 @@ function startWatching() {
   }, 2000);
 }
 function stopWatching() { if (watchT) clearInterval(watchT); watchT = null; }
-export function notifyRun(summary: string, samplesOnly: boolean) {
-  if (!session || session.busy) return;
+/** A test run finished. byAgent: Mochi ran it with run_tests and reads the result itself. */
+export function notifyRun(summary: string, samplesOnly: boolean, allPass = false, byAgent = false) {
+  if (!session || (bridge && bridge.view !== session.view)) return;
+  if (!samplesOnly && allPass && !session.solved) {
+    // the full suite passed: Mochi wraps up once, then goes quiet
+    set({ solved: true }); stopWatching();
+    if (byAgent) return;
+    const msg = `OBSERVATION: the learner ran all tests: ${summary}\n${SOLVED_NOTE}`;
+    if (session.busy) queued.push(msg); else void turn(msg);
+    return;
+  }
+  if (byAgent || session.busy || session.solved) return;
   turn(`OBSERVATION: the learner ran ${samplesOnly ? 'the samples' : 'all tests'}: ${summary}`);
 }
