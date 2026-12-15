@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import LegalPage, { CONTACT } from '@/components/legal/LegalPage';
 
-export const metadata: Metadata = { title: 'Terms of Use' };
+export const metadata: Metadata = { title: 'Terms of Use', description: 'The terms for using Mochi, a free practice tool for coding assessments.', alternates: { canonical: '/terms' } };
 
 export default function Terms() {
   return (
