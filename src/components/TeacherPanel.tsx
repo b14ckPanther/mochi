@@ -11,6 +11,7 @@ import { endSession, learnerDone, learnerShow, learnerStuck, sayToAgent, startSe
 import Roamer, { pendingGrab } from './Roamer';
 import Drawing from './Drawing';
 import { confirmUI } from './Confirm';
+import { lockScroll, reducedMotion, setTeacherOpen, useIsPhone, useSwipeDown, useTeacherOpen } from './phone';
 const TeacherScene = dynamic(() => import('./teacher/TeacherScene'), { ssr: false, loading: () => <div className="h-full w-full" /> });
 
 type Chip = [string, string];
@@ -31,6 +32,22 @@ export default function TeacherPanel() {
   const bubble = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLElement>(null);
   const stage = useRef<HTMLDivElement>(null);
+  // on phones the panel is a bottom sheet, opened from the floating Mochi button
+  const phone = useIsPhone();
+  const open = useTeacherOpen();
+  const sheet = phone && open;
+  const close = () => { play('close'); setTeacherOpen(false); };
+  const swipe = useSwipeDown(panel, () => setTeacherOpen(false));
+  const closeBtn = useRef<HTMLButtonElement>(null);
+  useEffect(() => { lockScroll('teacher', sheet); return () => lockScroll('teacher', false); }, [sheet]);
+  useEffect(() => {
+    if (!sheet) return;
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape' && !document.querySelector('[role="alertdialog"]')) setTeacherOpen(false); };
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, [sheet]);
+  useEffect(() => { if (!phone) setTeacherOpen(false); }, [phone]);
+  useEffect(() => { setTeacherOpen(false); }, [view]);
   // the sprout's light spills onto the workspace at Mochi's height
   useEffect(() => {
     const a = panel.current, st = stage.current; if (!a || !st) return;
@@ -118,16 +135,53 @@ export default function TeacherPanel() {
 
   const busy = live.busy || !!(inSession && sess?.busy);
   const canSend = !((inSession ? !!sess?.busy : live.busy) || !q.trim());
-  return (
-    <aside ref={panel} data-busy={busy} data-home={s.view === 'start'} className="z-20 flex flex-col bg-[#0c0c0d] shadow-[inset_1px_0_0_rgb(242_233_221/0.07)] lg:fixed lg:right-0 lg:top-0 lg:h-screen lg:w-[var(--panel)] max-lg:relative max-lg:mt-10 max-lg:w-full max-lg:shadow-[inset_0_1px_0_rgb(242_233_221/0.08)]">
+
+  // what Mochi said last, so the closed sheet can show an unread dot and a one-line peek
+  const said = useMemo(() => {
+    if (inSession && sess) {
+      const talk = sess.feed.filter((f) => f.kind === 'say' || f.kind === 'turn');
+      const f = talk[talk.length - 1];
+      return { key: 's' + sess.id, n: talk.length, text: !f ? '' : f.kind === 'say' ? f.text : f.kind === 'turn' ? 'Your turn. ' + f.task : '' };
+    }
+    const a = chat.filter((m) => m.role === 'assistant'); const m = a[a.length - 1];
+    return { key: 'c' + view, n: a.length, text: !m ? '' : parseWalk(m.content).length >= 2 ? 'I typed it out on the board, step by step.' : cleanReply(m.content) };
+  }, [inSession, sess, chat, view]);
+  const seen = useRef({ key: '', n: 0 });
+  const [unread, setUnread] = useState(false);
+  const [peek, setPeek] = useState<string | null>(null);
+  useEffect(() => {
+    const was = seen.current; seen.current = { key: said.key, n: said.n };
+    if (was.key !== said.key || said.n <= was.n || !phone || open) return;
+    setUnread(true); setPeek(plain(said.text));
+  }, [said, phone, open]);
+  useEffect(() => { if (open) { setUnread(false); setPeek(null); } }, [open]);
+  useEffect(() => { setUnread(false); setPeek(null); }, [view]);
+  useEffect(() => { if (peek) { const t = setTimeout(() => setPeek(null), 7000); return () => clearTimeout(t); } }, [peek]);
+
+  // while a live session types or points in the editor, the sheet steps aside so the code shows
+  const lastAct = inSession && sess && sess.feed.length && sess.feed[sess.feed.length - 1].kind === 'act' ? sess.feed.length : 0;
+  useEffect(() => {
+    if (!lastAct || !phone || !open) return;
+    setTeacherOpen(false);
+    const ed = document.querySelector('main .monaco-editor'); if (!ed) return;
+    const r = ed.getBoundingClientRect();
+    if (r.top < 70 || r.top > innerHeight * 0.45) ed.scrollIntoView({ block: 'center', behavior: reducedMotion() ? 'auto' : 'smooth' });
+  }, [lastAct]);
+  return (<>
+    {/* on phones: a scrim behind the sheet, so a tap outside it closes it */}
+    <div className="t-scrim lg:hidden" data-open={sheet} onClick={close} aria-hidden="true" />
+    <aside ref={panel} data-busy={busy} data-home={s.view === 'start'} data-open={sheet} inert={phone && !open}
+      role={phone ? 'dialog' : undefined} aria-modal={sheet || undefined} aria-label={phone ? 'Mochi, your teacher' : undefined}
+      className="t-sheet flex flex-col bg-[#0c0c0d] lg:fixed lg:right-0 lg:top-0 lg:z-20 lg:h-screen lg:w-[var(--panel)] lg:shadow-[inset_1px_0_0_rgb(242_233_221/0.07)]">
       <div className="spill max-lg:hidden" aria-hidden="true" />
-      <header className="relative z-10 flex shrink-0 items-center justify-between gap-3 px-5 pb-2 pt-4">
+      <div className="t-grab lg:hidden" {...swipe}><span /></div>
+      <header {...(phone ? swipe : {})} className="relative z-10 flex shrink-0 items-center justify-between gap-3 px-5 pb-2 pt-4 max-lg:gap-2 max-lg:pl-5 max-lg:pr-3 max-lg:pt-0">
         <div className="flex min-w-0 items-center gap-2.5">
           <Sprout size={16} />
           <span className="font-display text-[19px] font-extrabold leading-none tracking-[-0.02em]">Mochi</span>
           <span title={live.busy ? 'thinking' : live.connected ? 'your teacher' : live.connected === false ? 'not connected' : undefined} className="flex min-w-0 items-center gap-1.5 truncate text-[12.5px] text-mute">
             <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${busy ? 'glow-dot !h-1.5 !w-1.5' : live.connected ? 'bg-good' : live.connected === false ? 'bg-bad' : 'bg-faint'}`} />
-            <span className={live.busy ? '' : 'min-[1024px]:max-[1360px]:hidden'}>{live.busy ? 'thinking' : live.connected ? 'your teacher' : live.connected === false ? 'not connected' : ''}</span>
+            <span className={live.busy ? 'max-lg:hidden' : 'min-[1024px]:max-[1360px]:hidden max-lg:hidden'}>{live.busy ? 'thinking' : live.connected ? 'your teacher' : live.connected === false ? 'not connected' : ''}</span>
           </span>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
@@ -135,10 +189,13 @@ export default function TeacherPanel() {
             <option value="claude-opus-5-5">Opus 5.5</option><option value="claude-sonnet-5-5">Sonnet 5.5</option><option value="claude-haiku-5-5">Haiku 5.5</option>
           </select>
           <button onClick={() => setHistory((h) => !h)} aria-pressed={history} className="pill py-[6px] text-[12.5px]">{history ? 'Latest' : 'History'}</button>
+          <button ref={closeBtn} onClick={close} aria-label="Close Mochi" className="t-close lg:hidden">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><path d="m3.5 6 4.5 4.5L12.5 6" /></svg>
+          </button>
         </div>
       </header>
 
-      <div ref={stage} className="relative min-h-[clamp(190px,28vh,262px)] flex-1 max-lg:h-[280px] max-lg:flex-none">
+      <div ref={stage} className="relative min-h-[clamp(190px,28vh,262px)] flex-1 max-lg:h-[clamp(176px,27dvh,250px)] max-lg:min-h-0 max-lg:flex-none">
         <div className="stage-floor" style={{ opacity: s.view === 'start' || s.roam ? 0.35 : busy ? 1.4 : 1 }} />
         {s.view === 'start' ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-10 text-center">
@@ -153,7 +210,7 @@ export default function TeacherPanel() {
         ) : (
           <div className="absolute inset-x-0 bottom-0 h-[min(100%,400px)] w-full"
             onPointerDownCapture={(e) => { if (e.button === 0) pull.current = { x: e.clientX, y: e.clientY }; }}
-            onPointerMoveCapture={(e) => { const p = pull.current; if (!p) return; if (Math.hypot(e.clientX - p.x, e.clientY - p.y) > 26 && e.clientX < window.innerWidth - 300) { pull.current = null; pendingGrab.current = { x: e.clientX, y: e.clientY }; setState((x) => { x.roam = true; }); } }}
+            onPointerMoveCapture={(e) => { const p = pull.current; if (!p) return; if (Math.hypot(e.clientX - p.x, e.clientY - p.y) > 26 && (phone ? outside(stage.current, e) : e.clientX < window.innerWidth - 300)) { pull.current = null; pendingGrab.current = { x: e.clientX, y: e.clientY }; setState((x) => { x.roam = true; }); if (phone) setTeacherOpen(false); } }}
             onPointerUpCapture={() => { pull.current = null; }}>
             <TeacherScene mood={mood} onPet={onPet} level={levelNow()} className="h-full w-full" />
           </div>
@@ -161,7 +218,7 @@ export default function TeacherPanel() {
         {!s.roam && s.view !== 'start' && <div className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap text-[12px] text-faint">Pet me, or pull me out onto the page</div>}
       </div>
 
-      <div ref={bubble} className="relative min-h-0 shrink overflow-y-auto px-5 pb-4 pt-3 [mask-image:linear-gradient(to_bottom,transparent,black_14px)] max-lg:max-h-[70vh]">
+      <div ref={bubble} className="relative min-h-0 shrink overflow-y-auto px-5 pb-4 pt-3 [mask-image:linear-gradient(to_bottom,transparent,black_14px)] max-lg:flex-1 max-lg:overscroll-contain">
         {live.connected !== false && (ctx.kind === 'lesson' || ctx.kind === 'drill') && !inSession && !history && (
           <div className="mb-4 grid grid-cols-2 gap-2">
             <button onClick={() => startSession(view, 'guide')} title="Mochi plans it in your editor. You write the code." className="sheet-lit group rounded-[18px] px-4 py-3.5 text-left transition duration-300 hover:brightness-125 cursor-pointer">
@@ -222,8 +279,8 @@ export default function TeacherPanel() {
       </div>
 
       {live.connected !== false && (
-        <div className="relative shrink-0 px-4 pb-4 pt-3 shadow-[inset_0_1px_0_rgb(242_233_221/0.06)]">
-          <div className={`mb-3 flex flex-wrap gap-1.5 ${inSession ? 'hidden' : ''}`}>
+        <div className="relative shrink-0 px-4 pb-4 pt-3 shadow-[inset_0_1px_0_rgb(242_233_221/0.06)] max-lg:pb-[calc(12px+env(safe-area-inset-bottom))]">
+          <div className={`t-chips mb-3 flex flex-wrap gap-1.5 max-lg:flex-nowrap ${inSession ? 'hidden' : ''}`}>
             {chips.map(([k, t]) => { const locked = (k === 'walk' || k === 'solution') && !sol; return (
               <button key={k} onClick={() => chip(k)} disabled={live.busy} title={locked ? 'Unlocks after 3 hints, one full submit, or 30 minutes of trying.' : undefined}
                 className={`pill ${locked ? 'pill-locked' : ''}`}>{locked && <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>}{t}</button>); })}
@@ -231,7 +288,7 @@ export default function TeacherPanel() {
           <div className="well flex items-end gap-2 rounded-[22px] p-1.5 pl-4 transition-shadow focus-within:shadow-[inset_0_0_0_1px_rgb(255_164_94/0.45),0_0_0_4px_rgb(255_164_94/0.07)]">
             <textarea id="tq" value={q} onChange={(e) => setQ(e.target.value)} rows={2} placeholder={inSession ? "Talk to Mochi while you work" : "Ask anything, in any language"}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (q.trim()) send(q.trim()); } }}
-              className="min-h-[48px] flex-1 resize-none bg-transparent py-2.5 text-[14.5px] leading-relaxed text-text outline-none placeholder:text-faint" />
+              className="min-h-[48px] flex-1 resize-none bg-transparent py-2.5 text-[14.5px] leading-relaxed text-text outline-none placeholder:text-faint max-lg:text-[16px]" />
             <button onClick={() => q.trim() && send(q.trim())} disabled={!canSend} className="btn btn-primary btn-sm shrink-0">Send</button>
           </div>
         </div>
@@ -239,6 +296,34 @@ export default function TeacherPanel() {
       {toast && <div role="status" className="rise sheet-lit absolute bottom-32 left-5 right-5 z-20 rounded-2xl bg-[#17120f] px-4 py-3 text-[13.5px]">{toast}</div>}
     {s.roam && s.view !== 'start' && <Roamer onPet={onPet} level={levelNow()} onHome={() => setState((x) => { x.roam = false; })} />}
     </aside>
+    <MochiButton open={sheet} busy={busy} unread={unread} peek={peek} onOpen={() => { play('open'); setTeacherOpen(true); }} onPeekDone={() => setPeek(null)} />
+  </>);
+}
+
+const outside = (el: HTMLElement | null, e: { clientX: number; clientY: number }) => {
+  const r = el?.getBoundingClientRect(); return !r || e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right;
+};
+
+/** A reply as one plain line, for the peek bubble on the closed sheet. */
+function plain(t: string) {
+  return t.replace(/```[\s\S]*?(```|$)/g, ' ').replace(/^\s*\[mood:\w+\]\s*/, '').replace(/[*_`#>]/g, '').replace(/\s+/g, ' ').trim();
+}
+
+/** Phones only: Mochi waits in the corner above the tab bar. Tap to open the sheet. */
+function MochiButton({ open, busy, unread, peek, onOpen, onPeekDone }: { open: boolean; busy: boolean; unread: boolean; peek: string | null; onOpen: () => void; onPeekDone: () => void }) {
+  return (
+    <div className="m-fab-wrap lg:hidden" data-hidden={open}>
+      {peek && <div className="m-peek rise" role="status">
+        <button onClick={onOpen} className="m-peek-text"><span className="sr-only">Mochi says: </span><span className="truncate">{peek}</span></button>
+        <button onClick={onPeekDone} aria-label="Hide this message" className="m-peek-x">
+          <svg width="10" height="10" viewBox="0 0 10 10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><path d="m2 2 6 6M8 2 2 8" /></svg></button>
+      </div>}
+      <button data-mochi-fab onClick={onOpen} data-busy={busy} aria-label={unread ? 'Open Mochi, new message' : 'Open Mochi'} aria-haspopup="dialog" aria-expanded={open} className="m-fab">
+        <span className="m-fab-body" aria-hidden="true"><i /><i /></span>
+        <Sprout size={15} className="m-fab-sprout" />
+        {unread && <span className="m-fab-dot" aria-hidden="true" />}
+      </button>
+    </div>
   );
 }
 

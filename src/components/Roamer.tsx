@@ -8,9 +8,17 @@ import { play } from '@/lib/sfx';
 
 import { sparkFocus } from '@/lib/agent';
 const Scene = dynamic(() => import('./teacher/TeacherScene'), { ssr: false });
-const SIZE = 210;
+// smaller on phones, where it sits right on the code
+let SIZE = 210;
+const narrow = () => window.innerWidth < 1024;
 
 type Target = { x: number; y: number; why: string };
+
+/** On phones Mochi goes home when dropped on the floating Mochi button. */
+function overFab(e: PointerEvent) {
+  const r = document.querySelector('[data-mochi-fab]')?.getBoundingClientRect(); if (!r || !r.width) return false;
+  return e.clientX > r.left - 40 && e.clientX < r.right + 20 && e.clientY > r.top - 40 && e.clientY < r.bottom + 20;
+}
 
 /** Set by the panel when the learner pulls Mochi out with the mouse; Roamer picks the drag up from there. */
 export const pendingGrab: { current: { x: number; y: number } | null } = { current: null };
@@ -27,10 +35,12 @@ export default function Roamer({ onPet, level, onHome }: { onPet: () => void; le
   const nextWander = useRef(0);
   const [grabbed, setGrabbed] = useState(false);
   const reduce = typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  SIZE = narrow() ? 150 : 210;
 
   useEffect(() => {
     const W = () => window.innerWidth, H = () => window.innerHeight;
-    pos.current = { x: W() - 420 - SIZE - 40, y: H() * 0.5, vx: 0, vy: 0 };
+    // on phones Mochi steps out of its button in the corner
+    pos.current = narrow() ? { x: W() - SIZE - 12, y: H() - SIZE - 90, vx: 0, vy: 0 } : { x: W() - 420 - SIZE - 40, y: H() * 0.5, vx: 0, vy: 0 };
     const g = pendingGrab.current; pendingGrab.current = null;
     if (g) {
       pos.current = { x: g.x - SIZE / 2, y: g.y - SIZE / 2, vx: 0, vy: 0 };
@@ -63,7 +73,9 @@ export default function Roamer({ onPet, level, onHome }: { onPet: () => void; le
       pick(now);
       const p = pos.current;
       if (!drag.current) {
-        const tx = Math.max(8, Math.min(W() - SIZE - 8, target.current.x)), ty = Math.max(8, Math.min(H() - SIZE - 8, target.current.y));
+        // on phones, stay clear of the header and the tab bar
+        const top = narrow() ? 60 : 8, bottom = narrow() ? 84 : 8;
+        const tx = Math.max(8, Math.min(W() - SIZE - 8, target.current.x)), ty = Math.max(top, Math.min(H() - SIZE - bottom, target.current.y));
         const k = target.current.why === 'agent' ? 60 : target.current.why === 'watch' ? 30 : 9, damp = target.current.why === 'agent' ? 14 : 7;
         p.vx += ((tx - p.x) * k - p.vx * damp) * dt; p.vy += ((ty - p.y) * k - p.vy * damp) * dt;
         if (reduce) { p.x = tx; p.y = ty; p.vx = p.vy = 0; } else { p.x += p.vx * dt; p.y += p.vy * dt; }
@@ -88,7 +100,7 @@ export default function Roamer({ onPet, level, onHome }: { onPet: () => void; le
   };
   const up = (e: PointerEvent) => {
     const d = drag.current; drag.current = null; if (!d) return;
-    if (d.moved && e.clientX > window.innerWidth - 420) { setGrabbed(false); react('happy', 2000); play('pet'); homeRef.current(); return; }
+    if (d.moved && (narrow() ? overFab(e) : e.clientX > window.innerWidth - 420)) { setGrabbed(false); react('happy', 2000); play('pet'); homeRef.current(); return; }
     if (d.moved) { setGrabbed(false); parkedUntil.current = performance.now() + 25000; target.current = { x: pos.current.x, y: pos.current.y, why: 'parked' }; react('laugh', 2200); play('giggle'); }
   };
 
