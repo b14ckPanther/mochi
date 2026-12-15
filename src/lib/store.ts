@@ -33,13 +33,26 @@ function load() {
   try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s) state = { ...initial, ...s }; } catch {}
 }
 export function getState() { load(); return state; }
+/** when this browser's copy last changed, so two copies can tell which is newer */
+const AT = KEY + '-at';
+export function changedAt(): number { try { return Number(localStorage.getItem(AT)) || 0; } catch { return 0; } }
+function write(at: number) {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); localStorage.setItem(AT, String(at)); } catch {}
+  subs.forEach((s) => s());
+}
 export function setState(f: (s: State) => void) {
   load();
   const next = structuredClone(state); f(next); state = next;
-  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {}
-  subs.forEach((s) => s());
+  write(Date.now());
+}
+/** swap in a whole copy (the account's, merged with this one); chats on this device are kept */
+export function replaceState(next: Partial<State>, at: number) {
+  load();
+  state = { ...initial, ...next, chats: state.chats };
+  write(at);
 }
 const subscribe = (cb: () => void) => { subs.add(cb); return () => { subs.delete(cb); }; };
+export const subscribeStore = subscribe;
 export function useAppState(): State {
   return useSyncExternalStore(subscribe, getState, () => initial);
 }
