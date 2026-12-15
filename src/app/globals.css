@@ -566,9 +566,8 @@ aside[data-home='true'] .spill { opacity: 0; }
   .t-close { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; color: var(--color-mute); cursor: pointer; }
   .t-chips { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; margin-left: -16px; margin-right: -16px; padding: 0 16px; scroll-padding: 0 16px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 22px), transparent); }
   .t-chips::-webkit-scrollbar { display: none; }
-  /* an enlarged drawing fills the screen, not the pinned strip it came from */
-  .t-sheet figure.fixed { inset: calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom)) !important; max-height: none !important; }
-  .t-sheet figure.fixed .mochi-drawing { max-height: none !important; }
+  /* an enlarged drawing fills the screen, clear of the notch and the home bar */
+  figure.mochi-big { inset: calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom)) !important; }
 
   /* the floating Mochi */
   .m-fab-wrap { position: fixed; right: calc(16px + env(safe-area-inset-right)); bottom: calc(var(--dock) + 14px); z-index: 44; display: flex; align-items: center; gap: 10px; transition: opacity 0.3s, transform 0.45s var(--ease-glow); }
