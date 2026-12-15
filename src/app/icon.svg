@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="62%" r="70%">
+      <stop offset="0" stop-color="#1c1513"/><stop offset="1" stop-color="#0b0b0c"/>
+    </radialGradient>
+    <radialGradient id="body" cx="40%" cy="30%" r="80%">
+      <stop offset="0" stop-color="#f2a07d"/><stop offset=".55" stop-color="#d97757"/><stop offset="1" stop-color="#9c4a30"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#fff3df"/><stop offset=".35" stop-color="#ffc98f" stop-opacity=".85"/><stop offset="1" stop-color="#d97757" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="eye" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2422"/><stop offset="1" stop-color="#050505"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <ellipse cx="256" cy="430" rx="150" ry="22" fill="#000" opacity=".45"/>
+  <g>
+    <rect x="166" y="380" width="70" height="44" rx="22" fill="#c8664a"/>
+    <rect x="276" y="380" width="70" height="44" rx="22" fill="#c8664a"/>
+    <ellipse cx="128" cy="300" rx="34" ry="26" fill="#d0704f"/>
+    <ellipse cx="384" cy="300" rx="34" ry="26" fill="#d0704f"/>
+    <path d="M256 150c-92 0-140 74-140 150 0 66 40 100 140 100s140-34 140-100c0-76-48-150-140-150z" fill="url(#body)"/>
+    <ellipse cx="214" cy="196" rx="46" ry="22" fill="#fff" opacity=".18" transform="rotate(-18 214 196)"/>
+    <rect x="200" y="262" width="24" height="54" rx="12" fill="url(#eye)"/>
+    <rect x="288" y="262" width="24" height="54" rx="12" fill="url(#eye)"/>
+    <ellipse cx="208" cy="274" rx="4" ry="7" fill="#fff" opacity=".7"/>
+    <ellipse cx="296" cy="274" rx="4" ry="7" fill="#fff" opacity=".7"/>
+    <path d="M256 152c-2-22 4-40 16-56" stroke="#d97757" stroke-width="10" stroke-linecap="round" fill="none"/>
+  </g>
+  <circle cx="276" cy="86" r="62" fill="url(#glow)"/>
+  <g transform="translate(276 86)" stroke="#fff6e6" stroke-width="12" stroke-linecap="round">
+    <path d="M0-24V24M-24 0H24M-17-17L17 17M-17 17L17-17"/>
+  </g>
+</svg>

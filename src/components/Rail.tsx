@@ -1,6 +1,7 @@
 'use client';
 import { DRILLS, LC, LESSONS } from '@/lib/content';
 import { course } from '@/lib/course';
+import { installApp, useCanInstall } from './Pwa';
 import { SoundToggle } from './SoundToggle';
 import { play } from '@/lib/sfx';
 import { item, passed, setState, useAppState, xpOf } from '@/lib/store';
@@ -8,6 +9,7 @@ import { item, passed, setState, useAppState, xpOf } from '@/lib/store';
 export function go(v: string) { play('click'); setState((s) => { s.view = v; }); window.scrollTo({ top: 0 }); }
 
 export default function Rail() {
+  const canInstall = useCanInstall();
   const s = useAppState();
   const v = s.view;
   const { xp, level, into, need } = xpOf(s, LESSONS.map((l: { id: string }) => l.id), DRILLS.map((d: { id: string }) => d.id));
@@ -54,7 +56,7 @@ export default function Rail() {
         <Row id="kit" label="Interview kit" mark={dot('none')} />
         <Row id="sheet" label="Cheat sheet" mark={dot('none')} />
       </div>
-      <div className="flex items-center justify-between px-3 pt-3"><SoundToggle /><a href="/" className="text-[12px] text-faint transition hover:text-text">About Mochi</a></div>
+      <div className="flex items-center justify-between px-3 pt-3"><SoundToggle /><div className="flex items-center gap-3">{canInstall && <button onClick={installApp} className="rounded-full border border-accent/40 px-2.5 py-1 text-[12px] text-accent transition hover:bg-accent/10 cursor-pointer">Install app</button>}<a href="/" className="text-[12px] text-faint transition hover:text-text">About Mochi</a></div></div>
     </nav>
   );
 }

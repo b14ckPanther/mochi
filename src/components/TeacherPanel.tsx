@@ -9,6 +9,7 @@ import { afterProgress, levelNow } from '@/lib/progress';
 import { endSession, learnerDone, learnerShow, learnerStuck, sayToAgent, startSession, useSession } from '@/lib/agent';
 
 import Roamer, { pendingGrab } from './Roamer';
+import Drawing from './Drawing';
 import { confirmUI } from './Confirm';
 const TeacherScene = dynamic(() => import('./teacher/TeacherScene'), { ssr: false, loading: () => <div className="h-full w-full" /> });
 
@@ -152,7 +153,10 @@ export default function TeacherPanel() {
           <div className="space-y-3 pb-2">
             <div className="flex items-center justify-between text-[12px] text-mute"><span><span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-accent align-middle" />Live session · {sess.mode === 'guide' ? 'guiding you' : 'solving with you'}</span>
               <button onClick={endSession} className="rounded-md border border-line px-2 py-0.5 hover:text-text cursor-pointer">End session</button></div>
+            {(() => { let k = -1; sess.feed.forEach((f, i) => { if (f.kind === 'draw') k = i; }); const d = k >= 0 ? sess.feed[k] : null;
+              return d && d.kind === 'draw' ? <div className="sticky top-0 z-10 -mx-1 bg-[#0d0d0e]/95 px-1 pb-2 pt-1 backdrop-blur [&_figure]:max-h-[300px] [&_.mochi-drawing]:max-h-[256px] [&_.mochi-drawing]:overflow-auto"><Drawing key={'pin' + k} code={d.code} title={d.title} /></div> : null; })()}
             {sess.feed.map((f, i) => f.kind === 'say' ? <div key={i} className="rise prose-t rounded-2xl rounded-tl-md border border-line bg-panel px-4 py-3 text-[14.5px] leading-relaxed" dangerouslySetInnerHTML={{ __html: mdToHtml(f.text) }} />
+              : f.kind === 'draw' ? <div key={i} className="rise flex items-center gap-2 pl-1 font-mono text-[12.5px] text-mute"><span className="h-1 w-1 rounded-full bg-accent" />Drew: {f.title || 'a diagram'} (pinned above)</div>
               : f.kind === 'act' ? <div key={i} className="rise flex items-center gap-2 pl-1 font-mono text-[12.5px] text-mute"><span className="h-1 w-1 rounded-full bg-accent" />{f.text}</div>
               : f.kind === 'me' ? <div key={i} className="rise ml-10 rounded-2xl rounded-br-md bg-raise px-4 py-2 text-[13.5px] text-mute">{f.text}</div>
               : <div key={i} className={`rise rounded-2xl border px-4 py-3 ${i === sess.feed.length - 1 && sess.waiting ? 'border-accent bg-[#1a1311]' : 'border-line bg-panel opacity-60'}`}>

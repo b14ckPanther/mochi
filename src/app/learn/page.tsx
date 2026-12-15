@@ -23,10 +23,20 @@ import { nextDue } from '@/lib/cards';
 import { afterProgress } from '@/lib/progress';
 import { item, passed, setState } from '@/lib/store';
 import { play } from '@/lib/sfx';
+import Pwa from '@/components/Pwa';
+import { course } from '@/lib/course';
 
 export default function Page() {
   const s = useAppState();
   const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    // app shortcuts: /learn?go=next|cards|mock|progress
+    const go = new URLSearchParams(window.location.search).get('go');
+    if (go) {
+      setState((x) => { x.view = go === 'next' ? course(x).next.view : go === 'cards' || go === 'mock' || go === 'progress' ? go : x.view; });
+      window.history.replaceState(null, '', '/learn');
+    }
+  }, []);
   useEffect(() => {
     setMounted(true); bootPython(); afterProgress();
     const seen = () => setState((x) => { x.lastSeen = Date.now(); }); const t = setInterval(seen, 60000); window.addEventListener('beforeunload', seen);
@@ -58,6 +68,7 @@ export default function Page() {
       <TeacherPanel />
       <ConfirmHost />
       <Entrance />
+      <Pwa />
       <GameLayer />
     </>
   );

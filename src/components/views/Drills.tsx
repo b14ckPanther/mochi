@@ -5,7 +5,7 @@ import { item, passed, useAppState } from '@/lib/store';
 import { react } from '@/lib/teacher';
 import Workbench from '../Workbench';
 import { go } from '../Rail';
-import { Btn, H1, Html } from '../ui';
+import { Btn, H1, Html, DifficultyRow } from '../ui';
 
 type D = (typeof DRILLS)[number];
 export function DrillList() {
@@ -36,6 +36,7 @@ export function Drill({ id }: { id: string }) {
   return (
     <div className="pb-32">
       <div className="mb-3 text-[12px] uppercase tracking-[0.18em] text-mute">Python refresh · {d.n} of 10 · {d.skill}</div>
+      <DifficultyRow d="easy" />
       <H1>{d.title}</H1>
       <Html html={d.statement} className="max-w-[720px] text-[16px]" />
       <div className="my-5"><button onClick={() => setPeek(!peek)} className="text-[14px] text-accent hover:underline cursor-pointer">{peek ? 'Hide the syntax' : 'Peek at the syntax'}</button>

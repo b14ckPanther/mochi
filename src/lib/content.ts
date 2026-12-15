@@ -9,7 +9,7 @@ export const REFS: Record<string,string> = {"longest_restock": "import random\nf
 /* ---------------- lessons ---------------- */
 export const LESSONS: any[] = [
 {
- id:'top_products', n:1, title:'Trending products', pattern:'Counting with a dictionary', diff:'easy',
+ id:'top_products', n:1, title:'Trending products', pattern:'Counting with a dictionary', diff:'Medium', like:{n:692, title:'Top K Frequent Words', slug:'top-k-frequent-words'},
  why:`Almost every Amazon problem starts by counting something: clicks, orders, items. If you can count fast with a dictionary, you've solved half of most problems.`,
  idea:`<p>Think of a dictionary like a notebook. Every time you see a product, you find its page and add one tick. You never re-count from the start. You read the list once, so it's <b>O(n)</b>.</p>
  <p>Python gives you <code>Counter</code>, which does the notebook for you. Then you sort the names by two things: most views first, and if there's a tie, alphabetical order. You do that with a sort key: <code>key=lambda p: (-count[p], p)</code>. The minus sign flips "small first" into "big first".</p>`,
@@ -48,7 +48,7 @@ top_products(["b","a","c","a","b","c"], 2)
    return S;}
 },
 {
- id:'count_shipment_pairs', n:2, title:'Matching shipments', pattern:'Dictionary of complements', diff:'easy',
+ id:'count_shipment_pairs', n:2, title:'Matching shipments', pattern:'Dictionary of complements', diff:'Medium', like:{n:1010, title:'Pairs of Songs With Total Durations Divisible by 60', slug:'pairs-of-songs-with-total-durations-divisible-by-60'},
  why:`"Count pairs that add up to something" is a classic Amazon OA shape (Two Sum family). The brute force is two loops, O(n²), and it times out on 10⁵ items. The trick turns it into one pass.`,
  idea:`<p>Instead of comparing every pair, walk through the list once and ask: <b>"how many earlier items would complete me?"</b></p>
  <p>Two weights add up to a multiple of <code>m</code> when their <b>remainders</b> add up to <code>m</code> (or both are 0). So for each weight, compute <code>r = w % m</code>. The partner remainder it needs is <code>(m - r) % m</code>. Look up how many earlier weights had that remainder, add it to the total, then record your own remainder.</p>`,
@@ -81,7 +81,7 @@ count_shipment_pairs([3, 6, 9], 3)
    S.push({html:cells(w.map(x=>({v:x,cls:'hit'}))),vars:'answer = '+tot,say:`One pass, O(n). The two-loop version would do about 5 billion checks at n = 10⁵.`});return S;}
 },
 {
- id:'merge_delivery_windows', n:3, title:'Delivery windows', pattern:'Sort, then sweep', diff:'easy',
+ id:'merge_delivery_windows', n:3, title:'Delivery windows', pattern:'Sort, then sweep', diff:'Medium', like:{n:56, title:'Merge Intervals', slug:'merge-intervals'},
  why:`Interval problems (meetings, delivery slots, server uptime) are Amazon favourites. The move is almost always: sort by start, then walk once.`,
  idea:`<p>Once windows are sorted by start time, a window can only overlap the <b>last window you kept</b>. So you compare each new window with the end of the last one.</p>
  <p>If it starts before (or exactly when) the last one ends, stretch the last one's end. Otherwise it's a new separate window. Sorting costs O(n log n), the walk is O(n).</p>`,
@@ -122,7 +122,7 @@ merge_delivery_windows([[1,4],[4,5]])
    return S;}
 },
 {
- id:'max_units', n:4, title:'Load the truck', pattern:'Greedy after sorting', diff:'easy',
+ id:'max_units', n:4, title:'Load the truck', pattern:'Greedy after sorting', diff:'Easy', like:{n:1710, title:'Maximum Units on a Truck', slug:'maximum-units-on-a-truck'},
  why:`This one is a known Amazon OA question in spirit. Greedy means: at every step, take the best thing available right now, and it turns out to be optimal overall.`,
  idea:`<p>Every slot on the truck is equal, so fill slots with the boxes worth the most units first. Sort box types by units per box, biggest first, then take as many as fit.</p>
  <p>When does greedy work? When taking the best item now never blocks a better choice later. Here each box uses one slot, so it's safe.</p>`,
@@ -155,7 +155,7 @@ max_units([[5,10],[2,5],[4,7],[3,9]], 10)
    return S;}
 },
 {
- id:'min_spread', n:5, title:'Balanced servers', pattern:'Sort + fixed window', diff:'easy',
+ id:'min_spread', n:5, title:'Balanced servers', pattern:'Sort + fixed window', diff:'Easy', like:{n:1984, title:'Minimum Difference Between Highest and Lowest of K Scores', slug:'minimum-difference-between-highest-and-lowest-of-k-scores'},
  why:`"Pick k items to minimise the difference" looks like you need every combination. Sorting makes it a simple window.`,
  idea:`<p>After sorting, the k values with the smallest spread are always <b>k neighbours</b> in the sorted list. Skipping a value in the middle can only make the spread bigger.</p>
  <p>So slide a window of size k and check <code>a[i+k-1] - a[i]</code>. Take the smallest.</p>`,
@@ -186,7 +186,7 @@ min_spread([10, 100, 300, 200, 1000, 20, 30], 3)
    return S;}
 },
 {
- id:'longest_restock', n:6, title:'Warehouse restock', pattern:'Sliding window', diff:'med',
+ id:'longest_restock', n:6, title:'Warehouse restock', pattern:'Sliding window', diff:'Medium', like:{n:1004, title:'Max Consecutive Ones III', slug:'max-consecutive-ones-iii'},
  why:`Sliding window is probably the single most common Amazon OA pattern. Whenever you see "longest / shortest contiguous stretch where some rule holds", think window.`,
  idea:`<p>Keep two pointers, <code>left</code> and <code>right</code>. Move <code>right</code> forward one step at a time to grow the window. If the window breaks the rule (more than k empty days), move <code>left</code> forward until it's valid again.</p>
  <p>Each pointer only moves forward, so the whole thing is <b>O(n)</b>, even though there's a loop inside a loop. That's the key insight to say out loud in an interview.</p>`,
@@ -220,7 +220,7 @@ longest_restock([0, 0, 0], 0)
    return S;}
 },
 {
- id:'count_balanced_windows', n:7, title:'Inventory balance', pattern:'Prefix sums + dictionary', diff:'med',
+ id:'count_balanced_windows', n:7, title:'Inventory balance', pattern:'Prefix sums + dictionary', diff:'Medium', like:{n:560, title:'Subarray Sum Equals K', slug:'subarray-sum-equals-k'},
  why:`When numbers can be negative, sliding window stops working. Prefix sums are the fix, and Amazon likes to test whether you notice that.`,
  idea:`<p>Let <code>prefix</code> be the running total. The sum of a stretch from i to j equals <code>prefix[j] - prefix[i-1]</code>. So a stretch sums to target when an <b>earlier</b> running total equals <code>current - target</code>.</p>
  <p>Keep a dictionary of how many times each running total has appeared. Start it with <code>{0: 1}</code> so stretches that start at index 0 are counted.</p>`,
@@ -252,7 +252,7 @@ count_balanced_windows([3, -1, -2, 4, -4], 0)
    return S;}
 },
 {
- id:'days_until_cheaper', n:8, title:'Price drop alert', pattern:'Monotonic stack', diff:'med',
+ id:'days_until_cheaper', n:8, title:'Price drop alert', pattern:'Monotonic stack', diff:'Medium', like:{n:739, title:'Daily Temperatures', slug:'daily-temperatures'},
  why:`"For each item, find the next bigger / smaller one" is a stack problem. Two loops is O(n²). A stack does it in O(n).`,
  idea:`<p>Keep a stack of days that are <b>still waiting</b> for a cheaper price. When a new price arrives, it answers everyone on the stack who is more expensive: pop them and write down the distance.</p>
  <p>Whatever's left on the stack at the end never got a cheaper day, so their answer stays 0. Each day is pushed once and popped at most once: O(n).</p>`,
@@ -285,7 +285,7 @@ days_until_cheaper([1, 2, 3])
    S.push({html:cells(p.map((y,j)=>({v:res[j],sub:'d'+j,cls:'hit'}))),vars:'answer = '+JSON.stringify(res),say:`Days left on the stack never got a cheaper price, so they stay 0.`});return S;}
 },
 {
- id:'min_server_speed', n:9, title:'Server speed', pattern:'Binary search on the answer', diff:'med',
+ id:'min_server_speed', n:9, title:'Server speed', pattern:'Binary search on the answer', diff:'Medium', like:{n:875, title:'Koko Eating Bananas', slug:'koko-eating-bananas'},
  why:`This shows up a lot at Amazon (ship packages in D days, Koko bananas). The trick isn't obvious until you've seen it once: you binary-search the <b>answer</b>, not the array.`,
  idea:`<p>Ask: "if the speed were s, could we finish in time?" That check is easy, O(n). And it has a nice shape: if speed s works, every faster speed works too. So the answers look like <code>no no no no YES YES YES</code>.</p>
  <p>Binary search finds the first YES in about 30 checks, even if speeds go up to 10<sup>9</sup>. Total: O(n log max).</p>`,
@@ -317,7 +317,7 @@ min_server_speed([30, 11, 23, 4, 20], 5)
    show(lo,`lo == hi == ${lo}. That's the slowest speed that works.`);return S;}
 },
 {
- id:'farthest_from_warehouse', n:10, title:'Farthest customer', pattern:'Multi-source BFS on a grid', diff:'med',
+ id:'farthest_from_warehouse', n:10, title:'Farthest customer', pattern:'Multi-source BFS on a grid', diff:'Medium', like:{n:1162, title:'As Far from Land as Possible', slug:'as-far-from-land-as-possible'},
  why:`Grids show up in Amazon OAs all the time (robots, warehouses, rotting oranges). BFS gives shortest distances when every step costs the same.`,
  idea:`<p>Put <b>all warehouses</b> in the queue at the start, at distance 0. BFS spreads out from all of them at once, like ripples from several stones. The first time a ripple reaches a cell, that's its shortest distance to <i>any</i> warehouse.</p>
  <p>Use <code>collections.deque</code> for the queue (<code>popleft</code> is O(1); <code>list.pop(0)</code> is O(n) and can time out).</p>`,
