@@ -138,15 +138,15 @@ export default function TeacherPanel() {
         </div>
       </header>
 
-      <div ref={stage} className="relative min-h-[262px] flex-1 max-lg:h-[280px] max-lg:flex-none">
+      <div ref={stage} className="relative min-h-[clamp(190px,28vh,262px)] flex-1 max-lg:h-[280px] max-lg:flex-none">
         <div className="stage-floor" style={{ opacity: s.view === 'start' || s.roam ? 0.35 : busy ? 1.4 : 1 }} />
         {s.view === 'start' ? (
-          <div className="absolute inset-x-0 bottom-0 flex h-[262px] flex-col items-center justify-center gap-3 px-10 text-center">
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-10 text-center">
             <Sprout size={22} className="opacity-80" />
             <p className="max-w-[240px] text-[14px] leading-relaxed text-mute">Mochi is on the home page with you.</p>
           </div>
         ) : s.roam ? (
-          <div className="absolute inset-x-0 bottom-0 grid h-[262px] place-items-center px-10 text-center">
+          <div className="absolute inset-0 grid place-items-center px-10 text-center">
             <div><p className="text-[14px] leading-relaxed text-mute">Mochi is out, looking at your work. Drop it back here to bring it home.</p>
               <button onClick={() => setState((x) => { x.roam = false; })} className="btn btn-sm mt-4">Call Mochi back</button></div>
           </div>
@@ -161,13 +161,13 @@ export default function TeacherPanel() {
         {!s.roam && s.view !== 'start' && <div className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap text-[12px] text-faint">Pet me, or pull me out onto the page</div>}
       </div>
 
-      <div ref={bubble} className="relative min-h-0 shrink overflow-y-auto px-5 pb-4 pt-2 max-lg:max-h-[70vh]">
+      <div ref={bubble} className="relative min-h-0 shrink overflow-y-auto px-5 pb-4 pt-3 [mask-image:linear-gradient(to_bottom,transparent,black_14px)] max-lg:max-h-[70vh]">
         {live.connected !== false && (ctx.kind === 'lesson' || ctx.kind === 'drill') && !inSession && !history && (
           <div className="mb-4 grid grid-cols-2 gap-2">
-            <button onClick={() => startSession(view, 'guide')} className="sheet-lit group rounded-[18px] px-4 py-3.5 text-left transition duration-300 hover:brightness-125 cursor-pointer">
-              <div className="text-[14px] font-medium text-text">Guide me step by step</div><div className="mt-1 text-[12.5px] leading-snug text-mute">Mochi plans it in your editor. You write the code.</div></button>
-            <button onClick={async () => { if (ctx.kind === 'lesson' && !sol && !(await confirmUI('Mochi will solve it live in your editor. You learn more if you try first.', 'Solve it with me', 'Let me try first'))) return; startSession(view, 'solve'); }} className="sheet group rounded-[18px] px-4 py-3.5 text-left transition duration-300 hover:bg-white/[0.04] cursor-pointer">
-              <div className="text-[14px] font-medium text-text">Solve it with me</div><div className="mt-1 text-[12.5px] leading-snug text-mute">Watch Mochi solve it live, with comments.</div></button>
+            <button onClick={() => startSession(view, 'guide')} title="Mochi plans it in your editor. You write the code." className="sheet-lit group rounded-[18px] px-4 py-3.5 text-left transition duration-300 hover:brightness-125 cursor-pointer">
+              <div className="text-[14px] font-medium text-text">Guide me step by step</div><div className="mt-1 text-[12.5px] leading-snug text-mute [@media(max-height:860px)]:hidden">Mochi plans it in your editor. You write the code.</div></button>
+            <button onClick={async () => { if (ctx.kind === 'lesson' && !sol && !(await confirmUI('Mochi will solve it live in your editor. You learn more if you try first.', 'Solve it with me', 'Let me try first'))) return; startSession(view, 'solve'); }} title="Watch Mochi solve it live, with comments." className="sheet group rounded-[18px] px-4 py-3.5 text-left transition duration-300 hover:bg-white/[0.04] cursor-pointer">
+              <div className="text-[14px] font-medium text-text">Solve it with me</div><div className="mt-1 text-[12.5px] leading-snug text-mute [@media(max-height:860px)]:hidden">Watch Mochi solve it live, with comments.</div></button>
           </div>
         )}
         {inSession && sess ? (
