@@ -16,6 +16,7 @@ import { ToneMappingMode } from 'postprocessing';
 import { SparkBrain, type TeacherMood, type Zone } from './sparkBrain';
 import { SparkExtras, SparkFloor } from './sparkExtras';
 import { SPEC, buildSpark } from './sparkParts';
+import { markFirstFrame } from '@/lib/firstFrame';
 
 export type { TeacherMood } from './sparkBrain';
 
@@ -162,6 +163,7 @@ function Mochi({ mood, onPet, level }: { mood: TeacherMood; onPet?: () => void; 
   };
 
   useFrame((state, delta) => {
+    markFirstFrame();
     state.raycaster.setFromCamera(state.pointer, state.camera);
     const p = state.raycaster.ray.intersectPlane(FACE_PLANE, hit);
     if (p) brain.pointerAt(p.x, p.y, inside.current);
