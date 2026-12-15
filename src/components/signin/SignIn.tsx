@@ -1,13 +1,14 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import MochiGlow from '@/components/teacher/MochiGlow';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { signIn, signOut, useSession } from '@/lib/auth-client';
 import { GitHubIcon, GoogleIcon } from '@/components/icons';
 import type { TeacherMood } from '@/components/teacher/TeacherScene';
 
-const TeacherScene = dynamic(() => import('@/components/teacher/TeacherScene'), { ssr: false, loading: () => <div className="h-full w-full" /> });
+const TeacherScene = dynamic(() => import('@/components/teacher/TeacherScene'), { ssr: false, loading: () => <MochiGlow /> });
 
 type Provider = 'google' | 'github';
 const SPROUT = 'M12 2.6v18.8M3.9 7.3l16.2 9.4M3.9 16.7l16.2-9.4';

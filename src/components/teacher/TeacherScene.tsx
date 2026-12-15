@@ -7,7 +7,7 @@
  *
  * The component fills its parent and renders on a transparent canvas.
  */
-import { useEffect, useLayoutEffect, useMemo, useRef, type JSX } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type JSX } from 'react';
 import * as THREE from 'three';
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
 import { Environment, Lightformer } from '@react-three/drei';
@@ -17,6 +17,14 @@ import { SparkBrain, type TeacherMood, type Zone } from './sparkBrain';
 import { SparkExtras, SparkFloor } from './sparkExtras';
 import { SPEC, buildSpark } from './sparkParts';
 import { markFirstFrame } from '@/lib/firstFrame';
+import MochiGlow from './MochiGlow';
+
+/** tells the wrapper once this canvas has drawn, so the loading glow can hand over to Mochi */
+function FirstFrame({ onDrawn }: { onDrawn: () => void }): null {
+  const done = useRef(false);
+  useFrame(() => { if (!done.current) { done.current = true; requestAnimationFrame(onDrawn); } });
+  return null;
+}
 
 export type { TeacherMood } from './sparkBrain';
 
@@ -228,6 +236,7 @@ function Stage(props: { mood: TeacherMood; onPet?: () => void; level: number }):
 }
 
 export default function TeacherScene({ mood, className, onPet, level = 1 }: TeacherSceneProps): JSX.Element {
+  const [drawn, setDrawn] = useState(false);
   return (
     <div className={className} style={{ position: 'relative', width: '100%', height: '100%', touchAction: 'none' }}>
       {mood === 'sleep' && (
@@ -240,12 +249,14 @@ export default function TeacherScene({ mood, className, onPet, level = 1 }: Teac
         shadows="variance"
         gl={{ alpha: true, antialias: false, powerPreference: 'high-performance' }}
         camera={{ fov: FOV, near: 0.1, far: 40, position: [0.02, 1.7, 5.5] }}
-        style={{ background: 'transparent' }}
+        style={{ background: 'transparent', opacity: drawn ? 1 : 0, transition: 'opacity 0.45s ease-out' }}
         aria-label="Mochi, your tutor's companion"
         role="img"
       >
         <Stage mood={mood} onPet={onPet} level={level} />
+        <FirstFrame onDrawn={() => setDrawn(true)} />
       </Canvas>
+      <MochiGlow gone={drawn} />
     </div>
   );
 }

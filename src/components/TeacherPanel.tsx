@@ -1,5 +1,6 @@
 'use client';
 import dynamic from 'next/dynamic';
+import MochiGlow from '@/components/teacher/MochiGlow';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ask, canSolution, checkConnection, cleanReply, ctxOf, parseWalk, playOnBoard, react, splitBlock, useLive, type Mood } from '@/lib/teacher';
 import { item, setState, useAppState } from '@/lib/store';
@@ -12,7 +13,7 @@ import Roamer, { pendingGrab } from './Roamer';
 import Drawing from './Drawing';
 import { confirmUI } from './Confirm';
 import { lockScroll, reducedMotion, setTeacherOpen, useIsPhone, useSwipeDown, useTeacherOpen } from './phone';
-const TeacherScene = dynamic(() => import('./teacher/TeacherScene'), { ssr: false, loading: () => <div className="h-full w-full" /> });
+const TeacherScene = dynamic(() => import('./teacher/TeacherScene'), { ssr: false, loading: () => <MochiGlow /> });
 
 type Chip = [string, string];
 

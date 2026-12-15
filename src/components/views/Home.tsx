@@ -4,13 +4,14 @@ import { item, passed, setState, useAppState } from '@/lib/store';
 import { go } from '../Rail';
 import { Btn } from '../ui';
 import dynamic from 'next/dynamic';
+import MochiGlow from '@/components/teacher/MochiGlow';
 import { useEffect, useRef, useState } from 'react';
 import { course } from '@/lib/course';
 import { play } from '@/lib/sfx';
 import { useLive, type Mood } from '@/lib/teacher';
 import { afterProgress } from '@/lib/progress';
 
-const Scene = dynamic(() => import('../teacher/TeacherScene'), { ssr: false, loading: () => <div className="h-full w-full" /> });
+const Scene = dynamic(() => import('../teacher/TeacherScene'), { ssr: false, loading: () => <MochiGlow /> });
 
 function greeting(pct: number, pets: number) {
   const h = new Date().getHours();
