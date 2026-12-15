@@ -8,11 +8,13 @@
 
 Mochi helps you get ready for coding online assessments. It reads the problem with you, watches you type, and either guides you one step at a time or solves the problem live in your editor while explaining every line.
 
-[Run it locally](#run-it-locally) · [What's inside](#whats-inside) · [How it works](#how-it-works) · [Made by](#made-by)
+[Run it locally](#run-it-locally) · [What's inside](#whats-inside) · [Engineering notes](#engineering-notes) · [Made by](#made-by)
 
+[![CI](https://github.com/b14ckPanther/mochi/actions/workflows/ci.yml/badge.svg)](https://github.com/b14ckPanther/mochi/actions/workflows/ci.yml)
 ![Next.js](https://img.shields.io/badge/Next.js-16-0b0b0c?style=flat-square)
 ![three.js](https://img.shields.io/badge/three.js-r187-0b0b0c?style=flat-square)
 ![Claude](https://img.shields.io/badge/Claude-API-d97757?style=flat-square)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-0b0b0c?style=flat-square)
 ![Licence](https://img.shields.io/badge/licence-MIT-0b0b0c?style=flat-square)
 
 </div>
@@ -142,8 +144,43 @@ src/
     agent.ts              the live session loop and tools
     python.ts             grading through the Pyodide worker
     content.ts            lessons, drills and lists
+    __tests__/            unit tests
 public/py-worker.js       the Python runner
+scripts/                  reference solution checker
 ```
+
+## Engineering notes
+
+The parts that took the most thought.
+
+**The agent loop runs in the browser, not on the server.** Claude answers with tool calls. The browser runs each one against the editor and sends the result back, up to 14 steps per turn. The server route stays stateless and is the only place that reads the API key. Mochi's edits go through Monaco's edit stack, so you can undo them with Cmd+Z like your own typing. Thinking blocks are kept between turns, and long sessions restart from the current code instead of growing forever.
+
+**Grading can't freeze the tab.** Python runs in a Web Worker. Each test has a 2-second limit, and the whole run has a hard timeout that kills and restarts the worker, so `while True:` in your code costs you a test, not the page. Hidden tests come from a seeded generator, and the expected answers come from a reference solution.
+
+**The reference solutions are checked.** If a reference is wrong, correct code gets marked wrong, which is the worst bug a practice tool can have. `scripts/check_solutions.py` runs the trickiest ones against slow brute-force versions on 3,000 random inputs, in CI.
+
+**Mochi has no model files.** The body, eyes, sprout and particles are built from code. Each mood is a pose: a set of numbers for eye shape, lean, arm angles, glow and more. Moods blend through springs, which is why Mochi overshoots a little when it jumps. Petting, poking and dragging are separate touch zones on the body.
+
+**Nothing is downloaded for sound.** About twenty effects, from the purr to the snore, are synthesised with Web Audio and pre-rendered once with an `OfflineAudioContext`, so playing one costs nothing.
+
+**The system prompt is cached.** The teaching rules are long and identical on every call, so they are sent with prompt caching, which keeps live sessions fast and cheap.
+
+### Checks
+
+```bash
+pnpm typecheck                      # TypeScript, strict
+pnpm test                           # grading, progress and spaced repetition
+python3 scripts/check_solutions.py  # reference solutions against brute force
+```
+
+All three run in CI on every push, with a production build.
+
+## Roadmap
+
+- A hosted demo that doesn't need your own key
+- More languages for the code editor (Java and C++)
+- More lessons: graphs, dynamic programming and intervals
+- Recorded sessions you can replay
 
 ## A note on honesty
 
