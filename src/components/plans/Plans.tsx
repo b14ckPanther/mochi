@@ -1,15 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
-import { signIn, signOut, useSession } from '@/lib/auth-client';
+import { useCallback, useEffect, useState } from 'react';
+import { signOut, useSession } from '@/lib/auth-client';
 
-type Provider = 'google' | 'github';
 const SPROUT = 'M12 2.6v18.8M3.9 7.3l16.2 9.4M3.9 16.7l16.2-9.4';
-const LABEL: Record<Provider, string> = { google: 'Continue with Google', github: 'Continue with GitHub' };
 
-/** what every plan gets, so the cards only list what each one adds */
-const BASE = ['All 10 lessons and the Python refresh', 'Mock OA, free practice and the LeetCode list', 'Code runs and is graded in your browser', 'Pattern cards and the interview kit'];
 
 const FAQ = [
   {
@@ -71,17 +67,17 @@ function Waitlist({ email: known }: { email?: string }) {
   };
   if (state === 'done')
     return (
-      <p role="status" className="mt-auto pt-8 text-[15px] leading-relaxed text-text">
+      <p role="status" className="text-[15px] leading-relaxed text-text">
         You’re on the list. One email when Pro opens, nothing else.
       </p>
     );
   return (
-    <form onSubmit={join} className="mt-auto pt-8">
-      <label htmlFor="wl-email" className="text-[14px] text-mute">
-        Get one email when it opens
+    <form onSubmit={join}>
+      <label htmlFor="wl-email" className="sr-only">
+        Email
       </label>
       <div className="mt-2 flex gap-2">
-        <input id="wl-email" type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className="min-w-0 flex-1 rounded-full border border-line bg-well px-4 py-2.5 text-[16px] text-text placeholder:text-faint focus:border-accent focus:outline-none" />
+        <input id="wl-email" type="email" required autoFocus autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className="min-w-0 flex-1 rounded-full border border-line bg-well px-4 py-2.5 text-[16px] text-text placeholder:text-faint focus:border-accent focus:outline-none" />
         <button type="submit" disabled={state === 'busy'} className="rounded-full border border-line px-4 py-2.5 text-[15px] text-text transition hover:border-accent disabled:opacity-60">
           {state === 'busy' ? 'Joining' : 'Join'}
         </button>
@@ -97,13 +93,60 @@ function Waitlist({ email: known }: { email?: string }) {
   );
 }
 
-export default function Plans({ providers }: { providers: Provider[] }) {
+/** A small centered window for the step a card's button starts: picking a sign-in, joining the list. */
+function Dialog({ title, text, onClose, children }: { title: string; text: string; onClose: () => void; children: React.ReactNode }) {
+  useEffect(() => {
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', esc);
+    const html = document.documentElement;
+    const was = html.style.overflow;
+    html.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', esc);
+      html.style.overflow = was;
+    };
+  }, [onClose]);
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-4 backdrop-blur-sm sm:items-center" onClick={onClose}>
+      <div role="dialog" aria-modal="true" aria-labelledby="plan-dialog-title" onClick={(e) => e.stopPropagation()} className="w-full max-w-[400px] rounded-[22px] border border-line bg-raise p-7 shadow-[0_30px_80px_-20px_rgb(0_0_0/0.8)]">
+        <div className="flex items-start justify-between gap-4">
+          <h2 id="plan-dialog-title" className="font-display text-[24px] font-extrabold leading-tight tracking-tight">{title}</h2>
+          <button type="button" onClick={onClose} aria-label="Close" className="-mr-2 -mt-1 grid h-10 w-10 place-items-center rounded-full text-mute transition hover:text-text">
+            <svg viewBox="0 0 16 16" aria-hidden="true" className="h-4 w-4"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
+          </button>
+        </div>
+        <p className="mt-2 text-[15px] leading-relaxed text-soft">{text}</p>
+        <div className="mt-6">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+const BTN = 'block w-full rounded-full px-5 py-3 text-center text-[15px] font-medium transition disabled:opacity-60';
+const PRIMARY = `${BTN} border border-transparent bg-accent text-ink hover:bg-hot`;
+const QUIET = `${BTN} border border-line text-text hover:border-accent`;
+
+/** Every plan has the same parts in the same places: name, one-line note, price, list, one button. */
+function Card({ name, note, price, items, action, lit, soon }: { name: string; note: string; price: string; items: string[]; action: React.ReactNode; lit?: boolean; soon?: boolean }) {
+  return (
+    <article className={`relative flex flex-col rounded-[22px] p-7 ${lit ? 'border border-accent/60 bg-raise shadow-[0_0_0_1px_rgb(217_119_87/0.15),0_30px_80px_-30px_rgb(255_164_94/0.45)]' : 'border border-line bg-panel'}`}>
+      {lit ? <div aria-hidden="true" className="pointer-events-none absolute inset-x-10 -top-px h-px bg-gradient-to-r from-transparent via-hot to-transparent" /> : null}
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="font-display text-[24px] font-extrabold tracking-tight">{name}</h2>
+        {soon ? <span className="rounded-full border border-line px-3 py-1 text-[13px] text-hot">Coming soon</span> : null}
+      </div>
+      <p className="mt-1 text-[15px] text-mute">{note}</p>
+      <p className={`mt-6 font-display text-[40px] font-extrabold leading-none tracking-tight ${soon ? 'text-faint' : ''}`}>{price}</p>
+      <List items={items} dim={soon} />
+      <div className="mt-auto pt-8">{action}</div>
+    </article>
+  );
+}
+
+export default function Plans() {
   const { data: session, isPending } = useSession();
-  const [busy, setBusy] = useState<Provider | null>(null);
-  const go = (p: Provider) => {
-    setBusy(p);
-    void signIn.social({ provider: p, callbackURL: '/learn' }).catch(() => setBusy(null));
-  };
+  const [open, setOpen] = useState<'waitlist' | null>(null);
+  const close = useCallback(() => setOpen(null), []);
   const name = session?.user.name?.split(' ')[0];
 
   return (
@@ -115,91 +158,54 @@ export default function Plans({ providers }: { providers: Provider[] }) {
           </svg>
           Mochi
         </Link>
-        <Link href="/learn" className="rounded-full border border-line px-4 py-2 text-[14px] text-soft transition hover:border-accent hover:text-text">
-          Open the app
-        </Link>
+        <div className="flex items-center gap-5 text-[14px]">
+          {session ? null : <Link href="/signin" className="text-soft transition hover:text-text">Sign in</Link>}
+          <Link href="/learn" className="rounded-full border border-line px-4 py-2 text-soft transition hover:border-accent hover:text-text">
+            Open the app
+          </Link>
+        </div>
       </header>
 
       <main className="mx-auto max-w-[1180px] px-6 pb-24">
-        <section className="pt-16 md:pt-24">
-          <h1 className="max-w-[820px] font-display text-[clamp(40px,6.4vw,84px)] font-extrabold leading-[0.95] tracking-[-0.04em]">Practice free. Bring your own key when you want more.</h1>
-          <p className="mt-6 max-w-[560px] text-[17px] leading-relaxed text-soft">
+        <section className="pt-14 md:pt-20">
+          <h1 className="max-w-[640px] font-display text-[clamp(34px,4.2vw,54px)] font-extrabold leading-[1] tracking-[-0.035em]">Practice free. Bring your own key for more.</h1>
+          <p className="mt-5 max-w-[560px] text-[17px] leading-relaxed text-soft">
             Every lesson, drill and mock test is free and always will be. The plans only change how much you can talk to Mochi.
           </p>
         </section>
 
-        <section aria-label="Plans" className="mt-14 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-          {/* Guest */}
-          <article className="flex flex-col rounded-[22px] border border-line bg-panel p-7">
-            <h2 className="font-display text-[26px] font-extrabold tracking-tight">Guest</h2>
-            <p className="mt-1 text-[15px] text-mute">No sign-in</p>
-            <p className="mt-6 font-display text-[44px] font-extrabold leading-none tracking-tight">Free</p>
-            <List items={[...BASE, 'Mochi: 3 messages a day', 'Progress saved on this device']} />
-            <div className="mt-auto pt-8">
-              <Link href="/learn" className="block rounded-full border border-line px-5 py-3 text-center text-[15px] text-text transition hover:border-accent">
-                Start practicing
-              </Link>
-            </div>
-          </article>
-
-          {/* Free account: the one most people want, lit by the sprout */}
-          <article className="relative flex flex-col rounded-[22px] border border-accent/60 bg-raise p-7 shadow-[0_0_0_1px_rgb(217_119_87/0.15),0_30px_80px_-30px_rgb(255_164_94/0.45)]">
-            <div aria-hidden="true" className="pointer-events-none absolute inset-x-10 -top-px h-px bg-gradient-to-r from-transparent via-hot to-transparent" />
-            <h2 className="font-display text-[26px] font-extrabold tracking-tight">Free account</h2>
-            <p className="mt-1 text-[15px] text-mute">Sign in with Google or GitHub</p>
-            <p className="mt-6 font-display text-[44px] font-extrabold leading-none tracking-tight">Free</p>
-            <List items={['Everything a guest gets', 'Mochi: 15 messages a day on Haiku', 'Live guide and solve sessions', 'Progress follows you to any device']} />
-            <div className="mt-auto space-y-2 pt-8">
-              {isPending ? (
-                <div className="h-[46px]" />
+        <section aria-label="Plans" className="mt-12 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          <Card name="Guest" note="No sign-in" price="Free" items={['All lessons, drills and mock tests', 'Code graded in your browser', 'Mochi: 3 messages a day', 'Progress saved on this device']} action={<Link href="/learn" className={QUIET}>Start practicing</Link>} />
+          <Card
+            lit
+            name="Free account"
+            note="Google or GitHub"
+            price="Free"
+            items={['Everything a guest gets', 'Mochi: 15 messages a day', 'Live guide and solve sessions', 'Progress on every device']}
+            action={
+              isPending ? (
+                <div className="h-[48px]" />
               ) : session ? (
-                <>
-                  <p className="text-[15px] text-soft">Signed in{name ? ` as ${name}` : ''}.</p>
-                  <Link href="/learn" className="block rounded-full bg-accent px-5 py-3 text-center text-[15px] font-medium text-ink transition hover:bg-hot">
-                    Open the app
-                  </Link>
-                  <button type="button" onClick={() => void signOut()} className="w-full py-1 text-[14px] text-mute transition hover:text-text">
-                    Sign out
-                  </button>
-                </>
-              ) : providers.length ? (
-                providers.map((p, i) => (
-                  <button key={p} type="button" onClick={() => go(p)} disabled={busy !== null} className={`block w-full rounded-full px-5 py-3 text-[15px] font-medium transition disabled:opacity-60 ${i === 0 ? 'bg-accent text-ink hover:bg-hot' : 'border border-line text-text hover:border-accent'}`}>
-                    {busy === p ? 'Opening…' : LABEL[p]}
-                  </button>
-                ))
+                <Link href="/learn" className={PRIMARY}>{name ? `Continue as ${name}` : 'Open the app'}</Link>
               ) : (
-                <p className="text-[15px] text-mute">Sign-in opens soon.</p>
-              )}
-            </div>
-          </article>
-
-          {/* Own key */}
-          <article className="flex flex-col rounded-[22px] border border-line bg-panel p-7">
-            <h2 className="font-display text-[26px] font-extrabold tracking-tight">Your own key</h2>
-            <p className="mt-1 text-[15px] text-mute">A Claude API key from Anthropic</p>
-            <p className="mt-6 font-display text-[44px] font-extrabold leading-none tracking-tight">Per use</p>
-            <List items={['Everything a free account gets', 'Unlimited messages', 'Pick Opus, Sonnet or Haiku', 'You pay Anthropic directly, usually cents a session']} />
-            <div className="mt-auto space-y-2 pt-8">
-              <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener noreferrer" className="block rounded-full border border-line px-5 py-3 text-center text-[15px] text-text transition hover:border-accent">
-                Get a key from Anthropic
-              </a>
-              <p className="text-center text-[14px] text-mute">Adding it inside Mochi arrives soon.</p>
-            </div>
-          </article>
-
-          {/* Pro */}
-          <article className="flex flex-col rounded-[22px] border border-dashed border-line p-7">
-            <div className="flex items-baseline justify-between gap-3">
-              <h2 className="font-display text-[26px] font-extrabold tracking-tight text-soft">Pro</h2>
-              <span className="rounded-full border border-line px-3 py-1 text-[13px] text-hot">Coming soon</span>
-            </div>
-            <p className="mt-1 text-[15px] text-mute">No key to manage</p>
-            <p className="mt-6 font-display text-[44px] font-extrabold leading-none tracking-tight text-faint">Soon</p>
-            <List dim items={['Everything, with no daily limit', 'The best models by default', 'No API key needed']} />
-            <Waitlist email={session?.user.email} />
-          </article>
+                <Link href="/signin?mode=signup" className={PRIMARY}>Create a free account</Link>
+              )
+            }
+          />
+          <Card name="Your own key" note="A Claude API key" price="Per use" items={['Everything an account gets', 'Unlimited messages', 'Pick Opus, Sonnet or Haiku', 'Pay Anthropic, cents a session']} action={<a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener noreferrer" className={QUIET}>Get a key</a>} />
+          <Card soon name="Pro" note="No key to manage" price="Soon" items={['No daily limit', 'The best models by default', 'No API key needed']} action={<button type="button" onClick={() => setOpen('waitlist')} className={QUIET}>Join the waitlist</button>} />
         </section>
+        {session ? (
+          <p className="mt-5 text-[14px] text-mute">
+            Signed in as {session.user.email}.{' '}
+            <button type="button" onClick={() => void signOut()} className="underline decoration-line underline-offset-4 transition hover:text-text">Sign out</button>
+          </p>
+        ) : null}
+        {open === 'waitlist' ? (
+          <Dialog title="Join the Pro waitlist" text="One email when Pro opens. Nothing else, and nothing to pay today." onClose={close}>
+            <Waitlist email={session?.user.email} />
+          </Dialog>
+        ) : null}
 
         <section className="mt-24 grid gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
           <h2 className="font-display text-[clamp(30px,3.6vw,44px)] font-extrabold leading-[1] tracking-[-0.03em]">Questions people ask</h2>

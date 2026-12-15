@@ -132,6 +132,16 @@ export default function Landing() {
     if (next) sound('click');
   };
   const leavingRef = useRef(false);
+  // past the first screen the header gets a backing, so page text never runs under the logo
+  const topRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = topRef.current;
+    if (!el) return;
+    const set = () => el.toggleAttribute('data-solid', window.scrollY > 40);
+    set();
+    window.addEventListener('scroll', set, { passive: true });
+    return () => window.removeEventListener('scroll', set);
+  }, []);
 
   useEffect(() => {
     router.prefetch(APP);
@@ -545,7 +555,7 @@ export default function Landing() {
       </div>
       <div className="lp-grain" aria-hidden="true" />
 
-      <header className="lp-top">
+      <header className="lp-top" ref={topRef}>
         <Link href="/" className="lp-mark" aria-label="Mochi, home">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d={SPROUT} />
@@ -560,8 +570,11 @@ export default function Landing() {
             </svg>
             <span>{!soundOn ? 'Sound off' : armed ? 'Sound on' : 'Tap for sound'}</span>
           </button>
-          <Link className="lp-nav-src" href="/plans">
+          <Link className="lp-nav-plans lp-nav-wide" href="/plans">
             Plans
+          </Link>
+          <Link className="lp-nav-plans" href="/signin">
+            Sign in
           </Link>
           <a className="lp-nav-src" href={SOURCE} target="_blank" rel="noopener noreferrer">
             Source
@@ -590,13 +603,9 @@ export default function Landing() {
             </a>
           </div>
           <p className="lp-note lp-in" style={{ ['--i' as string]: 3 }}>
-            Free and open source. Runs on your machine, with your own Claude API key.
-          </p>
-          <p className="lp-touch lp-in" style={{ ['--i' as string]: 4 }}>
-            Go on, pet it.
+            Free and open source.
           </p>
           <p className="lp-cue lp-in" style={{ ['--i' as string]: 5 }} aria-hidden="true">
-            <span>Scroll to watch it work</span>
             <i />
           </p>
         </div>
@@ -694,6 +703,7 @@ export default function Landing() {
             <p>Mochi is an original character. It is not affiliated with Amazon, or with any other company shown or named here.</p>
             <p>Free and open source under the MIT licence.</p>
             <nav className="lp-foot-links" aria-label="Policies">
+              <Link href="/plans">Plans</Link>
               <Link href="/terms">Terms of Use</Link>
               <Link href="/privacy">Privacy Policy</Link>
               <Link href="/accessibility">Accessibility Statement</Link>

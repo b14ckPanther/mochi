@@ -160,7 +160,7 @@ function Dot({ state, n }: { state: 'done' | 'tried' | 'none'; n: number }) {
 function SheetFoot({ canInstall }: { canInstall: boolean }) {
   return (
     <div className="mt-5 flex items-center justify-between gap-3 border-t border-line px-2 pt-3">
-      <a href="/" className="m-hit inline-flex items-center px-2 text-[14px] text-mute transition hover:text-text">About Mochi</a>
+      <div className="flex items-center"><a href="/" className="m-hit inline-flex items-center px-2 text-[14px] text-mute transition hover:text-text">About Mochi</a><a href="/signin" className="m-hit inline-flex items-center px-2 text-[14px] text-mute transition hover:text-text">Sign in</a></div>
       {canInstall && <button onClick={installApp} className="pill text-accent">Install app</button>}
     </div>
   );
