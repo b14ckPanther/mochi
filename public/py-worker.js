@@ -33,6 +33,27 @@ def __run(user_code, ref_code, fname, samples, gen_src, seed, only_samples):
             "exp":repr(exp)[:300],"got":repr(got)[:300],"big":big})
     return json.dumps(out)
 `;
+const CASES=`
+import json, copy, random
+def __jz(v):
+    if isinstance(v, (list, tuple)): return [__jz(x) for x in v]
+    if isinstance(v, (set, frozenset)): return sorted(__jz(x) for x in v)
+    if isinstance(v, dict): return {str(k): __jz(x) for k, x in v.items()}
+    return v
+def __cases(ref_code, fname, samples, gen_src, seed, only_samples):
+    ref={}; exec(ref_code, ref)
+    tests=[eval(s) for s in samples]
+    ns=len(tests)
+    if not only_samples:
+        g={}; exec(gen_src, g); tests += g["gen"](random.Random(seed))
+    out=[]
+    for i,args in enumerate(tests):
+        exp=ref[fname](*copy.deepcopy(args))
+        big=len(repr(args))>2000
+        out.append({"args":__jz(list(args)),"exp":__jz(exp),"sample":i<ns,"big":big,
+            "input":repr(args)[:400] if i<ns else ("large input" if big else repr(args)[:300]),"expRepr":repr(exp)[:300]})
+    return json.dumps(out)
+`;
 const EXEC=`
 def __exec(code):
     import io, contextlib, traceback
@@ -81,10 +102,11 @@ def __trace(user_code, fname, args_src):
         sys.settrace(None)
     return json.dumps({"steps":steps,"result":repr(res)[:200],"err":err})
 `;
-async function boot(){ if(!py){ py=await loadPyodide(); py.runPython(HARNESS); py.runPython(EXEC); py.runPython(TRACE_SRC);} }
+async function boot(){ if(!py){ py=await loadPyodide(); py.runPython(HARNESS); py.runPython(CASES); py.runPython(EXEC); py.runPython(TRACE_SRC);} }
 onmessage=async e=>{
   try{ await boot(); if(e.data.ping){postMessage({ready:true});return;}
     if(e.data.exec!==undefined){postMessage({out:py.globals.get('__exec')(e.data.exec)});return;}
+    if(e.data.cases){const c=e.data.cases;postMessage({cases:JSON.parse(py.globals.get('__cases')(c.ref,c.fname,py.toPy(c.samples),c.gen,c.seed,c.only))});return;}
     if(e.data.trace){const x=e.data.trace;postMessage({trace:JSON.parse(py.globals.get('__trace')(x.code,x.fname,x.args))});return;}
     const d=e.data; const f=py.globals.get('__run');
     const r=f(d.code,d.ref,d.fname,py.toPy(d.samples),d.gen,d.seed,d.only);

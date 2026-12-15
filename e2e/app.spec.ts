@@ -5,6 +5,7 @@ import { isPhone, noHorizontalScroll, offline, seed, watchErrors } from './helpe
 const drill = (code: string) => ({ view: 'drill:total', items: { d_total: { stage: 0, hints: 0, code, approach: '', explain: '', t0: null, snooze: 0, quiz: null, best: null, lastRun: null } } });
 const RIGHT = 'def total(nums):\n    t = 0\n    for x in nums:\n        t += x\n    return t\n';
 const WRONG = 'def total(nums):\n    return 0\n';
+const JS_RIGHT = 'function countShipmentPairs(weights, m) {\n  const seen = new Map();\n  let total = 0;\n  for (const w of weights) {\n    const r = w % m;\n    total += seen.get((m - r) % m) || 0;\n    seen.set(r, (seen.get(r) || 0) + 1);\n  }\n  return total;\n}\n';
 
 async function openTeacher(page: Page) {
   if (isPhone(page)) {
@@ -39,6 +40,24 @@ test.describe('the app', () => {
     await page.reload();
     const after = await page.evaluate(() => JSON.parse(localStorage.getItem('oa-tutor-v1')!).items.d_total.best);
     expect(after).toEqual(best);
+  });
+
+  test('grades JavaScript against the same hidden tests, and keeps the Python answer apart', async ({ page }) => {
+    test.setTimeout(120_000);
+    await offline(page);
+    const blank = { stage: 4, hints: 0, approach: '', explain: '', t0: null, snooze: 0, quiz: null, best: null, lastRun: null };
+    await seed(page, { view: 'count_shipment_pairs', items: { count_shipment_pairs: { ...blank, code: '# my python', codeJs: JS_RIGHT } } });
+    await page.goto('/learn');
+    const pick = page.getByRole('combobox', { name: 'Language' });
+    await pick.selectOption('javascript');
+    await expect(page.getByText('JavaScript ready')).toBeVisible({ timeout: 90_000 });
+    await expect(page.getByRole('button', { name: 'Step through my code' })).toBeHidden();
+    await page.getByRole('button', { name: 'Submit' }).click();
+    await expect(page.getByText('All tests pass').first()).toBeVisible({ timeout: 60_000 });
+    const st = await page.evaluate(() => JSON.parse(localStorage.getItem('oa-tutor-v1')!));
+    expect(st.lang).toBe('javascript');
+    expect(st.items.count_shipment_pairs.best.pass).toBe(st.items.count_shipment_pairs.best.total);
+    expect(st.items.count_shipment_pairs.code).toBe('# my python');
   });
 
   test('grades wrong code as failing', async ({ page }) => {

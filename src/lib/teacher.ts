@@ -1,5 +1,6 @@
 'use client';
 import { claudeHeaders, readKey } from './ownkey-client';
+import { fnName, jsStub, langInfo, type Lang } from './lang';
 import { useSyncExternalStore } from 'react';
 import { CX, DRILLS, LESSONS, REFS } from './content';
 import { getState, item, passed, setState, type ChatMsg } from './store';
@@ -77,6 +78,11 @@ export async function checkConnection() {
 }
 
 /* ---------- what the teacher sees ---------- */
+/** which language the learner answers in; the reference stays Python, and Mochi translates */
+function langLine(lang: Lang | undefined, id: string): string {
+  if (lang !== 'javascript') return 'Language: the learner answers in Python 3.';
+  return `Language: the learner answers in JAVASCRIPT, not Python. Their function is ${fnName(id, 'javascript')}(...) and returns the same values a Python solution would (arrays for lists, plain objects for dicts). Write every code example, hint, line you type and fix in JavaScript. The reference solution below is Python: use it for the logic only and never show it as Python.`;
+}
 const strip = (h: string) => h.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\n{3,}/g, '\n\n').trim();
 export type Ctx = { kind: 'lesson' | 'drill' | 'free' | 'mock' | 'page'; id?: string };
 export function ctxOf(view: string): Ctx {
@@ -94,9 +100,10 @@ function contextText(view: string): string {
     return `Page: Lesson ${l.n} of 10, "${l.title}". Pattern: ${l.pattern}. The learner is currently ${stageName}.
 Lesson idea shown to the learner:\n${strip(l.idea)}
 Problem:\n${strip(l.statement)}
-Function name: ${l.id}. Hints unlocked: ${it.hints}/3. Minutes on this problem: ${it.t0 ? Math.round((Date.now() - it.t0) / 60000) : 0}.
+${langLine(s.lang, l.id)}
+Function name: ${fnName(l.id, s.lang ?? 'python')}. Hints unlocked: ${it.hints}/3. Minutes on this problem: ${it.t0 ? Math.round((Date.now() - it.t0) / 60000) : 0}.
 The learner's approach notes:\n${it.approach.trim() || '(empty)'}
-The learner's current code:\n\`\`\`python\n${it.code ?? l.stub}\n\`\`\`
+The learner's current code:\n\`\`\`${langInfo(s.lang ?? 'python').fence}\n${(s.lang === 'javascript' ? it.codeJs ?? jsStub(l.stub) : it.code ?? l.stub)}\n\`\`\`
 Last test run: ${it.lastRun ? it.lastRun.text : 'not run yet'}
 The learner's interview explanation (complexity + why):\n${it.explain.trim() || '(empty)'}
 Expected complexity: ${CX[l.id].best}. Brute force: ${CX[l.id].brute}.

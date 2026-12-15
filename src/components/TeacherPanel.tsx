@@ -397,7 +397,7 @@ function MochiButton({ open, busy, unread, peek, onOpen, onPeekDone }: { open: b
 
 
 function Welcome({ kind, view }: { kind: string; view: string }) {
-  if (kind === 'lesson') return <p>I'm right here. When you get to solving it, write your plan in the approach box in any form, even pseudocode or Hebrew or Arabic, and ask me to check the idea before you write Python. Stuck anywhere? Just say where.</p>;
+  if (kind === 'lesson') return <p>I'm right here. When you get to solving it, write your plan in the approach box in any form, even pseudocode or Hebrew or Arabic, and ask me to check the idea before you write code. Stuck anywhere? Just say where.</p>;
   if (kind === 'drill') return <p>This drill is about getting your hands used to Python again. If you forget how to write something, ask me right away. That's exactly what drills are for.</p>;
   if (kind === 'free') return <p>Paste any problem on the left, and let's work through it together. Start with your approach, even if it's rough.</p>;
   if (view === 'kit') return <p>Want to practise? I can be your interviewer: introductions, behavioral questions, or talking through a problem out loud.</p>;

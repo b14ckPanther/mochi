@@ -5,7 +5,8 @@ import Results from './Results';
 import StepThrough from './StepThrough';
 import { useBoard } from './Board';
 import { bootPython, grade, onReady, score, summary, trace, type Gradable, type RunResult, type Trace } from '@/lib/python';
-import { item, updItem, useAppState } from '@/lib/store';
+import { item, setState, updItem, useAppState } from '@/lib/store';
+import { jsStub, LANGS, langInfo, type Lang } from '@/lib/lang';
 import { ask, react } from '@/lib/teacher';
 import { play } from '@/lib/sfx';
 import { recordSubmit } from '@/lib/progress';
@@ -13,9 +14,14 @@ import { notifyRun, registerBridge } from '@/lib/agent';
 import { Btn } from './ui';
 import { confirmUI } from './Confirm';
 
-export default function Workbench({ g, stateId, stub, title, isLesson = false, timer = true, onAllPass }: { g: Gradable; stateId: string; stub: string; title: string; isLesson?: boolean; timer?: boolean; onAllPass?: () => void }) {
+export default function Workbench({ g, stateId, stub: pyStub, title, isLesson = false, timer = true, onAllPass, pickLang = true }: { g: Gradable; stateId: string; stub: string; title: string; isLesson?: boolean; timer?: boolean; onAllPass?: () => void; pickLang?: boolean }) {
   const s = useAppState();
   const it = item(s, stateId);
+  // drills practise Python itself, so they stay in Python
+  const lang: Lang = pickLang ? s.lang ?? 'python' : 'python';
+  const js = lang === 'javascript';
+  const L = langInfo(lang);
+  const stub = js ? jsStub(pyStub) : pyStub;
   const ed = useRef<EditorHandle>(null);
   const board = useBoard(ed);
   const [res, setRes] = useState<RunResult | null>(null);
@@ -27,15 +33,16 @@ export default function Workbench({ g, stateId, stub, title, isLesson = false, t
   useEffect(() => { bootPython(); return onReady(setReady); }, []);
   useEffect(() => { if (!it.t0) updItem(stateId, (x) => { x.t0 = Date.now(); }); }, [stateId, it.t0]);
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
-  useEffect(() => { setRes(null); setTr(null); }, [stateId]);
+  useEffect(() => { setRes(null); setTr(null); }, [stateId, lang]);
 
-  const code = it.code ?? stub;
+  const code = (js ? it.codeJs : it.code) ?? stub;
+  const setCode = (v: string) => updItem(stateId, (x) => { if (js) x.codeJs = v; else x.code = v; });
   const sec = it.t0 ? Math.floor((now - it.t0) / 1000) : 0;
   const min = Math.floor(sec / 60);
 
   async function run(only: boolean, byAgent = false): Promise<string> {
     setRunning(true); setTr(null); react('thinking', 60000);
-    const r = await grade(g, ed.current?.getValue() ?? code, only); setRes(r); setRunning(false);
+    const r = await grade(g, ed.current?.getValue() ?? code, only, lang); setRes(r); setRunning(false);
     const sc = score(r);
     if (!only) recordSubmit(stateId, sc.pass === sc.total, title, sc.total, isLesson);
     updItem(stateId, (x) => { x.lastRun = { only, text: summary(r, only), pass: sc.pass, total: sc.total }; if (!only && (!x.best || sc.pass >= x.best.pass)) x.best = sc; });
@@ -74,17 +81,21 @@ export default function Workbench({ g, stateId, stub, title, isLesson = false, t
       )}
       {board.ui}
       <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[13px] text-mute">
-        <span className="flex items-center gap-2.5"><span className={`h-1.5 w-1.5 rounded-full ${running ? 'glow-dot !h-1.5 !w-1.5' : ready ? 'bg-good shadow-[0_0_8px_rgb(159_201_154/0.6)]' : 'pulse bg-faint'}`} /><span className="text-soft">Python 3</span><span className="max-sm:hidden">· select any part of your code and Mochi will explain it</span></span>
+        <span className="flex items-center gap-2.5"><span className={`h-1.5 w-1.5 rounded-full ${running ? 'glow-dot !h-1.5 !w-1.5' : ready ? 'bg-good shadow-[0_0_8px_rgb(159_201_154/0.6)]' : 'pulse bg-faint'}`} />{pickLang ? (
+          <select aria-label="Language" value={lang} onChange={(e) => setState((x) => { x.lang = e.target.value as Lang; })} className="cursor-pointer rounded-full border border-line bg-transparent px-2.5 py-0.5 text-[13px] text-soft outline-none transition hover:border-accent hover:text-text focus:border-accent max-lg:text-[16px]">
+            {LANGS.map((l) => <option key={l.id} value={l.id}>{l.label}</option>)}
+          </select>
+        ) : <span className="text-soft">{L.label}</span>}<span className="max-sm:hidden">· select any part of your code and Mochi will explain it</span></span>
         {timer && <span className="t-num text-[13px]">no rush · <span className="text-soft">{String(min).padStart(2, '0')}:{String(sec % 60).padStart(2, '0')}</span></span>}
       </div>
-      <CodeEditor ref={ed} value={code} onChange={(v) => updItem(stateId, (x) => { x.code = v; })}
-        onExplain={(sel) => askT(`Explain what this part of my code does and how it works, line by line, in simple words. If there's a problem in it, point it out but let me fix it.\n\`\`\`python\n${sel}\n\`\`\``, `Explain this part:\n${sel.length > 140 ? sel.slice(0, 140) + '…' : sel}`)} />
+      <CodeEditor ref={ed} value={code} language={L.monaco} onChange={setCode}
+        onExplain={(sel) => askT(`Explain what this part of my code does and how it works, line by line, in simple words. If there's a problem in it, point it out but let me fix it.\n\`\`\`${L.fence}\n${sel}\n\`\`\``, `Explain this part:\n${sel.length > 140 ? sel.slice(0, 140) + '…' : sel}`)} />
       <div className="mt-4 flex flex-wrap items-center gap-2 max-lg:grid max-lg:grid-cols-2">
         <Btn onClick={() => { run(true); }} disabled={running || board.active}>Run samples</Btn>
         <Btn tone="primary" onClick={() => { run(false); }} disabled={running || board.active}>Submit</Btn>
-        <Btn onClick={stepThrough} disabled={running || board.active}>Step through my code</Btn>
-        <Btn tone="ghost" onClick={async () => { if (await confirmUI('Reset to the starting code? Your current code will be lost.', 'Reset')) updItem(stateId, (x) => { x.code = stub; }); }}>Reset</Btn>
-        <span className={`ml-auto text-[13px] max-lg:col-span-2 max-lg:ml-0 max-lg:text-center ${running ? 'pulse text-hot' : 'text-mute'}`}>{running ? 'Running…' : ready ? 'Python ready' : 'Loading Python…'}</span>
+        {!js && <Btn onClick={stepThrough} disabled={running || board.active}>Step through my code</Btn>}
+        <Btn tone="ghost" onClick={async () => { if (await confirmUI('Reset to the starting code? Your current code will be lost.', 'Reset')) setCode(stub); }}>Reset</Btn>
+        <span className={`ml-auto text-[13px] max-lg:col-span-2 max-lg:ml-0 max-lg:text-center ${running ? 'pulse text-hot' : 'text-mute'}`}>{running ? 'Running…' : ready ? `${js ? 'JavaScript' : 'Python'} ready` : 'Loading the grader…'}</span>
       </div>
       {tr && <StepThrough tr={tr} code={code} call={`${g.id}${g.samples[0]}`} editor={ed} onAsk={askT} onClose={() => setTr(null)} />}
       <Results r={res} />
