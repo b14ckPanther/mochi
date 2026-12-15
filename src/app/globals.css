@@ -334,7 +334,7 @@ body { min-height: 100vh; -webkit-font-smoothing: antialiased; }
 .lp[data-layout='phone'] .lp-lesson-p { grid-column: 2; text-align: left; margin-top: 4px; }
 .lp[data-layout='phone'] .lp-also dl > div { grid-template-columns: 1fr; row-gap: 3px; padding: 12px 0; border-bottom: 1px solid var(--lp-line); }
 .lp[data-layout='phone'] .lp-also dt { text-align: left; }
-.lp[data-layout='phone'] .lp-maker { display: flex; align-items: flex-end; min-height: calc(88 * var(--lp-vh)); padding-top: calc(42 * var(--lp-vh)); padding-bottom: calc(5 * var(--lp-vh)); }
+.lp[data-layout='phone'] .lp-maker { display: flex; align-items: flex-end; min-height: calc(68 * var(--lp-vh)); padding-top: calc(28 * var(--lp-vh)); padding-bottom: calc(5 * var(--lp-vh)); }
 .lp[data-layout='phone'] .lp-end { padding-top: calc(32 * var(--lp-vh)); }
 
 /* ---- reduced motion: the film becomes a set of stills, nothing drifts */
@@ -633,3 +633,7 @@ aside[data-home='true'] .spill { opacity: 0; }
 .lp-nav a, .lp-nav button { white-space: nowrap; }
 .lp[data-layout='phone'] .lp-nav-wide { display: none; }
 .lp[data-layout='phone'] .lp-nav { gap: 16px; }
+
+/* moving to the next lesson stage scrolls it in with room above, so its title is never under the top edge */
+section[id^='st'] { scroll-margin-top: 40px; }
+@media (max-width: 1023px) { section[id^='st'] { scroll-margin-top: calc(76px + env(safe-area-inset-top)); } }
