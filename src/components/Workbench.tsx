@@ -79,12 +79,12 @@ export default function Workbench({ g, stateId, stub, title, isLesson = false, t
       </div>
       <CodeEditor ref={ed} value={code} onChange={(v) => updItem(stateId, (x) => { x.code = v; })}
         onExplain={(sel) => askT(`Explain what this part of my code does and how it works, line by line, in simple words. If there's a problem in it, point it out but let me fix it.\n\`\`\`python\n${sel}\n\`\`\``, `Explain this part:\n${sel.length > 140 ? sel.slice(0, 140) + '…' : sel}`)} />
-      <div className="mt-4 flex flex-wrap items-center gap-2">
+      <div className="mt-4 flex flex-wrap items-center gap-2 max-lg:grid max-lg:grid-cols-2">
         <Btn onClick={() => { run(true); }} disabled={running || board.active}>Run samples</Btn>
         <Btn tone="primary" onClick={() => { run(false); }} disabled={running || board.active}>Submit</Btn>
         <Btn onClick={stepThrough} disabled={running || board.active}>Step through my code</Btn>
         <Btn tone="ghost" onClick={async () => { if (await confirmUI('Reset to the starting code? Your current code will be lost.', 'Reset')) updItem(stateId, (x) => { x.code = stub; }); }}>Reset</Btn>
-        <span className={`ml-auto text-[13px] ${running ? 'pulse text-hot' : 'text-mute'}`}>{running ? 'Running…' : ready ? 'Python ready' : 'Loading Python…'}</span>
+        <span className={`ml-auto text-[13px] max-lg:col-span-2 max-lg:ml-0 max-lg:text-center ${running ? 'pulse text-hot' : 'text-mute'}`}>{running ? 'Running…' : ready ? 'Python ready' : 'Loading Python…'}</span>
       </div>
       {tr && <StepThrough tr={tr} code={code} call={`${g.id}${g.samples[0]}`} editor={ed} onAsk={askT} onClose={() => setTr(null)} />}
       <Results r={res} />

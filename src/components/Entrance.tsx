@@ -29,7 +29,9 @@ export default function Entrance() {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const W = innerWidth, H = innerHeight;
     // where Mochi lives: the 3D scene at the top of the teacher panel
-    const scene = document.querySelector('aside canvas')?.getBoundingClientRect();
+    let scene = document.querySelector('aside canvas')?.getBoundingClientRect();
+    // on phones the panel waits closed below the screen, so the sprout lands on the Mochi button instead
+    if (!scene || scene.top >= H) scene = document.querySelector('[data-mochi-fab]')?.getBoundingClientRect();
     const tx = scene && scene.width ? scene.left + scene.width / 2 : W - 210;
     const ty = scene && scene.height ? scene.top + scene.height * 0.3 : 120;
     const far = Math.hypot(Math.max(tx, W - tx), Math.max(ty, H - ty)) + 40;
