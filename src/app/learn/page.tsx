@@ -1,0 +1,62 @@
+'use client';
+import { watchSleep } from '@/lib/teacher';
+import { useEffect, useState } from 'react';
+import Rail from '@/components/Rail';
+import TeacherPanel from '@/components/TeacherPanel';
+import Home from '@/components/views/Home';
+import Lesson from '@/components/views/Lesson';
+import Mock from '@/components/views/Mock';
+import Free from '@/components/views/Free';
+import { Drill, DrillList } from '@/components/views/Drills';
+import { Kit, LeetList, Sheet } from '@/components/views/Lists';
+import { LESSONS } from '@/lib/content';
+import { useAppState } from '@/lib/store';
+import { bootPython } from '@/lib/python';
+import { unlockAudio } from '@/lib/sfx';
+import Progress from '@/components/views/Progress';
+import Footer from '@/components/Footer';
+import { ConfirmHost } from '@/components/Confirm';
+import GameLayer from '@/components/hud/GameLayer';
+import Cards from '@/components/views/Cards';
+import { nextDue } from '@/lib/cards';
+import { afterProgress } from '@/lib/progress';
+import { item, passed, setState } from '@/lib/store';
+import { play } from '@/lib/sfx';
+
+export default function Page() {
+  const s = useAppState();
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => {
+    setMounted(true); bootPython(); afterProgress();
+    const seen = () => setState((x) => { x.lastSeen = Date.now(); }); const t = setInterval(seen, 60000); window.addEventListener('beforeunload', seen);
+    const stopSleep = watchSleep();
+    const u = () => unlockAudio();
+    window.addEventListener('pointerdown', u, { once: true }); window.addEventListener('keydown', u, { once: true });
+    return () => { stopSleep(); clearInterval(t); window.removeEventListener('beforeunload', seen); window.removeEventListener('pointerdown', u); window.removeEventListener('keydown', u); };
+  }, []);
+  if (!mounted) return <div className="h-screen bg-ink" />;
+  const v = s.view;
+  let body: React.ReactNode;
+  if (v === 'drills') body = <DrillList />;
+  else if (v.startsWith('drill:')) body = <Drill id={v.slice(6)} />;
+  else if (LESSONS.some((l: { id: string }) => l.id === v)) body = <Lesson id={v} />;
+  else if (v === 'mock') body = <Mock />;
+  else if (v === 'free') body = <Free />;
+  else if (v === 'lc') body = <LeetList />;
+  else if (v === 'progress') body = <Progress />;
+  else if (v === 'kit') body = <Kit />;
+  else if (v === 'sheet') body = <Sheet />;
+  else if (v === 'cards') body = <Cards unlocked={LESSONS.filter((l: { id: string }) => passed(item(s, l.id))).map((l: { id: string }) => l.id)} review={s.review}
+    onReview={(id, knew) => { play(knew ? 'pass' : 'card'); setState((x) => { const b = knew ? Math.min(5, (x.review[id]?.box || 1) + 1) : 1; x.review[id] = { box: b, due: nextDue(b, Date.now()) }; }); }} />;
+  else body = <Home />;
+  return (
+    <>
+      <Rail />
+      <main key={v} className="rise ml-[256px] mr-[420px] min-h-screen px-14 pt-14"><div className="mx-auto max-w-[980px]">{body}
+          <Footer /></div></main>
+      <TeacherPanel />
+      <ConfirmHost />
+      <GameLayer />
+    </>
+  );
+}
