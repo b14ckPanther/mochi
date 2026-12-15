@@ -195,7 +195,7 @@ export default function TeacherPanel() {
         </div>
       </header>
 
-      <div ref={stage} className="relative min-h-[clamp(190px,28vh,262px)] flex-1 max-lg:h-[clamp(176px,27dvh,250px)] max-lg:min-h-0 max-lg:flex-none">
+      <div ref={stage} className={`relative min-h-[clamp(190px,28vh,262px)] flex-1 max-lg:min-h-0 max-lg:flex-none ${s.view === 'start' || s.roam ? 'max-lg:h-[150px]' : 'max-lg:h-[clamp(176px,27dvh,250px)]'}`}>
         <div className="stage-floor" style={{ opacity: s.view === 'start' || s.roam ? 0.35 : busy ? 1.4 : 1 }} />
         {s.view === 'start' ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-10 text-center">
@@ -218,7 +218,7 @@ export default function TeacherPanel() {
         {!s.roam && s.view !== 'start' && <div className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap text-[12px] text-faint">Pet me, or pull me out onto the page</div>}
       </div>
 
-      <div ref={bubble} className="relative min-h-0 shrink overflow-y-auto px-5 pb-4 pt-3 [mask-image:linear-gradient(to_bottom,transparent,black_14px)] max-lg:flex-1 max-lg:overscroll-contain">
+      <div ref={bubble} className="relative min-h-0 shrink overflow-y-auto px-5 pb-4 pt-3 [mask-image:linear-gradient(to_bottom,transparent,black_14px)] max-lg:flex-1 max-lg:overscroll-contain max-lg:[mask-image:none]">
         {live.connected !== false && (ctx.kind === 'lesson' || ctx.kind === 'drill') && !inSession && !history && (
           <div className="mb-4 grid grid-cols-2 gap-2">
             <button onClick={() => startSession(view, 'guide')} title="Mochi plans it in your editor. You write the code." className="sheet-lit group rounded-[18px] px-4 py-3.5 text-left transition duration-300 hover:brightness-125 cursor-pointer">
@@ -232,7 +232,7 @@ export default function TeacherPanel() {
             <div className="flex items-center justify-between text-[12.5px] text-soft"><span className="flex items-center gap-2"><span className="glow-dot !h-[6px] !w-[6px]" />Live session · {sess.mode === 'guide' ? 'guiding you' : 'solving with you'}</span>
               <button onClick={endSession} className="btn btn-xs">End session</button></div>
             {(() => { let k = -1; sess.feed.forEach((f, i) => { if (f.kind === 'draw') k = i; }); const d = k >= 0 ? sess.feed[k] : null;
-              return d && d.kind === 'draw' ? <div className="sticky top-0 z-10 -mx-1 bg-[#0c0c0d]/95 px-1 pb-2 pt-1 backdrop-blur [&_figure]:max-h-[300px] [&_.mochi-drawing]:max-h-[256px] [&_.mochi-drawing]:overflow-auto"><Drawing key={'pin' + k} code={d.code} title={d.title} /></div> : null; })()}
+              return d && d.kind === 'draw' ? <div className="sticky top-0 z-10 -mx-1 bg-[#0c0c0d]/95 px-1 pb-2 pt-1 backdrop-blur max-lg:backdrop-blur-none [&_figure]:max-h-[300px] [&_.mochi-drawing]:max-h-[256px] [&_.mochi-drawing]:overflow-auto"><Drawing key={'pin' + k} code={d.code} title={d.title} /></div> : null; })()}
             {sess.feed.map((f, i) => f.kind === 'say' ? <div key={i} className="rise prose-t speech text-[14.5px]" dangerouslySetInnerHTML={{ __html: mdToHtml(f.text) }} />
               : f.kind === 'draw' ? <div key={i} className="rise flex items-center gap-2 pl-1 font-mono text-[12.5px] text-mute"><span className="h-1 w-1 rounded-full bg-accent" />Drew: {f.title || 'a diagram'} (pinned above)</div>
               : f.kind === 'act' ? <div key={i} className="rise flex items-center gap-2 pl-1 font-mono text-[12.5px] text-mute"><span className="h-1 w-1 rounded-full bg-accent" />{f.text}</div>
@@ -311,8 +311,21 @@ function plain(t: string) {
 
 /** Phones only: Mochi waits in the corner above the tab bar. Tap to open the sheet. */
 function MochiButton({ open, busy, unread, peek, onOpen, onPeekDone }: { open: boolean; busy: boolean; unread: boolean; peek: string | null; onOpen: () => void; onPeekDone: () => void }) {
+  // like a native app: it steps aside while you scroll down through the work, and comes back when you scroll up
+  const [tucked, setTucked] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    const on = () => {
+      const y = window.scrollY, d = y - last; if (Math.abs(d) < 8) return; last = y;
+      const end = y + innerHeight >= document.documentElement.scrollHeight - 40;
+      setTucked(d > 0 && y > 120 && !end);
+    };
+    window.addEventListener('scroll', on, { passive: true });
+    return () => window.removeEventListener('scroll', on);
+  }, []);
+  useEffect(() => { if (peek || busy) setTucked(false); }, [peek, busy]);
   return (
-    <div className="m-fab-wrap lg:hidden" data-hidden={open}>
+    <div className="m-fab-wrap lg:hidden" data-hidden={open} data-tucked={tucked && !peek}>
       {peek && <div className="m-peek rise" role="status">
         <button onClick={onOpen} className="m-peek-text"><span className="sr-only">Mochi says: </span><span className="truncate">{peek}</span></button>
         <button onClick={onPeekDone} aria-label="Hide this message" className="m-peek-x">

@@ -581,10 +581,14 @@ aside[data-home='true'] .spill { opacity: 0; }
   .t-close { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; color: var(--color-mute); cursor: pointer; }
   .t-chips { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; margin-left: -16px; margin-right: -16px; padding: 0 16px; scroll-padding: 0 16px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 22px), transparent); }
   .t-chips::-webkit-scrollbar { display: none; }
+  /* an enlarged drawing fills the screen, not the pinned strip it came from */
+  .t-sheet figure.fixed { inset: calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom)) !important; max-height: none !important; }
+  .t-sheet figure.fixed .mochi-drawing { max-height: none !important; }
 
   /* the floating Mochi */
   .m-fab-wrap { position: fixed; right: calc(16px + env(safe-area-inset-right)); bottom: calc(var(--dock) + 14px); z-index: 44; display: flex; align-items: center; gap: 10px; transition: opacity 0.3s, transform 0.45s var(--ease-glow); }
   .m-fab-wrap[data-hidden='true'], .sheet-open .m-fab-wrap { opacity: 0; transform: translateY(12px) scale(0.9); pointer-events: none; }
+  .m-fab-wrap[data-tucked='true'] { opacity: 0; transform: translateY(24px) scale(0.6); pointer-events: none; }
   .m-fab { position: relative; display: grid; place-items: center; width: 60px; height: 60px; flex: none; border-radius: 50%; cursor: pointer; background: radial-gradient(70% 70% at 50% 30%, #241b16, #110e0d 75%); box-shadow: inset 0 1px 0 rgb(255 196 150 / 0.22), inset 0 0 0 1px rgb(255 164 94 / 0.2), 0 14px 30px -10px rgb(0 0 0 / 0.9), 0 0 28px -6px rgb(255 140 70 / 0.45); transition: transform 0.35s var(--ease-glow); }
   .m-fab:active { transform: scale(0.93); }
   .m-fab-body { position: relative; display: flex; justify-content: center; gap: 7px; width: 34px; height: 28px; margin-top: 8px; padding-top: 9px; border-radius: 48% 48% 42% 42% / 58% 58% 42% 42%; background: radial-gradient(80% 70% at 35% 25%, #f7a17c, #de7a55 55%, #b9583a); box-shadow: inset 0 -3px 5px rgb(120 44 18 / 0.45), 0 4px 10px -2px rgb(217 119 87 / 0.55); animation: fab-bob 3.2s ease-in-out infinite; }
