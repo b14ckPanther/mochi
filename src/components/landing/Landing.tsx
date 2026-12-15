@@ -563,6 +563,9 @@ export default function Landing() {
           <Link className="lp-nav-plans" href="/plans">
             Plans
           </Link>
+          <Link className="lp-nav-plans" href="/signin">
+            Sign in
+          </Link>
           <a className="lp-nav-src" href={SOURCE} target="_blank" rel="noopener noreferrer">
             Source
           </a>

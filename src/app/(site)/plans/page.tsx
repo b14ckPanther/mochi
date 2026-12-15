@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import { enabledProviders } from '@/lib/auth';
 import Plans from '@/components/plans/Plans';
 
 export const metadata: Metadata = {
@@ -8,5 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function PlansPage() {
-  return <Plans providers={enabledProviders} />;
+  return <Plans />;
 }

@@ -2,11 +2,9 @@
 
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
-import { signIn, signOut, useSession } from '@/lib/auth-client';
+import { signOut, useSession } from '@/lib/auth-client';
 
-type Provider = 'google' | 'github';
 const SPROUT = 'M12 2.6v18.8M3.9 7.3l16.2 9.4M3.9 16.7l16.2-9.4';
-const LABEL: Record<Provider, string> = { google: 'Continue with Google', github: 'Continue with GitHub' };
 
 
 const FAQ = [
@@ -145,15 +143,10 @@ function Card({ name, note, price, items, action, lit, soon }: { name: string; n
   );
 }
 
-export default function Plans({ providers }: { providers: Provider[] }) {
+export default function Plans() {
   const { data: session, isPending } = useSession();
-  const [busy, setBusy] = useState<Provider | null>(null);
-  const [open, setOpen] = useState<'signin' | 'waitlist' | null>(null);
+  const [open, setOpen] = useState<'waitlist' | null>(null);
   const close = useCallback(() => setOpen(null), []);
-  const go = (p: Provider) => {
-    setBusy(p);
-    void signIn.social({ provider: p, callbackURL: '/learn' }).catch(() => setBusy(null));
-  };
   const name = session?.user.name?.split(' ')[0];
 
   return (
@@ -165,9 +158,12 @@ export default function Plans({ providers }: { providers: Provider[] }) {
           </svg>
           Mochi
         </Link>
-        <Link href="/learn" className="rounded-full border border-line px-4 py-2 text-[14px] text-soft transition hover:border-accent hover:text-text">
-          Open the app
-        </Link>
+        <div className="flex items-center gap-5 text-[14px]">
+          {session ? null : <Link href="/signin" className="text-soft transition hover:text-text">Sign in</Link>}
+          <Link href="/learn" className="rounded-full border border-line px-4 py-2 text-soft transition hover:border-accent hover:text-text">
+            Open the app
+          </Link>
+        </div>
       </header>
 
       <main className="mx-auto max-w-[1180px] px-6 pb-24">
@@ -192,7 +188,7 @@ export default function Plans({ providers }: { providers: Provider[] }) {
               ) : session ? (
                 <Link href="/learn" className={PRIMARY}>{name ? `Continue as ${name}` : 'Open the app'}</Link>
               ) : (
-                <button type="button" onClick={() => setOpen('signin')} className={PRIMARY}>Sign in free</button>
+                <Link href="/signin?mode=signup" className={PRIMARY}>Create a free account</Link>
               )
             }
           />
@@ -204,24 +200,6 @@ export default function Plans({ providers }: { providers: Provider[] }) {
             Signed in as {session.user.email}.{' '}
             <button type="button" onClick={() => void signOut()} className="underline decoration-line underline-offset-4 transition hover:text-text">Sign out</button>
           </p>
-        ) : null}
-        {open === 'signin' ? (
-          <Dialog title="Sign in to Mochi" text="Free, no card. Your progress comes with you to any device." onClose={close}>
-            <div className="space-y-2">
-              {providers.length ? (
-                providers.map((p) => (
-                  <button key={p} type="button" onClick={() => go(p)} disabled={busy !== null} className={p === providers[0] ? PRIMARY : QUIET}>
-                    {busy === p ? 'Opening…' : LABEL[p]}
-                  </button>
-                ))
-              ) : (
-                <p className="text-[15px] text-mute">Sign-in opens soon.</p>
-              )}
-            </div>
-            <p className="mt-5 text-[13px] leading-relaxed text-mute">
-              By signing in you agree to the <Link href="/terms" className="underline underline-offset-4 hover:text-text">Terms</Link> and <Link href="/privacy" className="underline underline-offset-4 hover:text-text">Privacy Policy</Link>.
-            </p>
-          </Dialog>
         ) : null}
         {open === 'waitlist' ? (
           <Dialog title="Join the Pro waitlist" text="One email when Pro opens. Nothing else, and nothing to pay today." onClose={close}>
