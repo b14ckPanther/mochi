@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import LegalPage, { CONTACT } from '@/components/legal/LegalPage';
 
-export const metadata: Metadata = { title: 'Accessibility Statement · Mochi' };
+export const metadata: Metadata = { title: 'Accessibility Statement' };
 
 export default function Accessibility() {
   return (
