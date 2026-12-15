@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { isMuted, play, setMuted, unlockAudio } from '@/lib/sfx';
 
-export function SoundToggle({ className = '' }: { className?: string }) {
+export function SoundToggle({ className = '', compact = false }: { className?: string; compact?: boolean }) {
   const [on, setOn] = useState(true);
 
   useEffect(() => { setOn(!isMuted()); }, []);
@@ -23,9 +23,9 @@ export function SoundToggle({ className = '' }: { className?: string }) {
       aria-pressed={on}
       aria-label={on ? 'Sound on' : 'Sound off'}
       title={on ? 'Sound on' : 'Sound off'}
-      className={`inline-flex items-center gap-1.5 rounded-full px-1.5 py-1 text-[12.5px] text-mute transition-colors hover:text-text cursor-pointer ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-full text-[12.5px] text-mute transition-colors hover:text-text cursor-pointer ${compact ? 'h-11 w-11 justify-center' : 'px-1.5 py-1'} ${className}`}
     >
-      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <svg width={compact ? 18 : 14} height={compact ? 18 : 14} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M2.5 6v4h2.6L8.5 12.5v-9L5.1 6H2.5Z" />
         {on ? (
           <>
@@ -36,7 +36,7 @@ export function SoundToggle({ className = '' }: { className?: string }) {
           <path d="M11 6.2l3 3.6M14 6.2l-3 3.6" />
         )}
       </svg>
-      <span>{on ? 'Sound on' : 'Sound off'}</span>
+      {!compact && <span>{on ? 'Sound on' : 'Sound off'}</span>}
     </button>
   );
 }

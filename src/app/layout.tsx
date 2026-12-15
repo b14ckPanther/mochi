@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false },
 };
 
-export const viewport: Viewport = { themeColor: '#0b0b0c', colorScheme: 'dark' };
+export const viewport: Viewport = { themeColor: '#0b0b0c', colorScheme: 'dark', viewportFit: 'cover', interactiveWidget: 'resizes-content' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

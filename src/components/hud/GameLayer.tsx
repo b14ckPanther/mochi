@@ -283,7 +283,7 @@ function Streak({ count }: { count: number }) {
     return () => ctx.revert();
   }, [count]);
   return (
-    <div ref={ref} className="sheet absolute bottom-6 right-6 flex items-center gap-2 !rounded-full !bg-[#151211] px-4 py-2 opacity-0">
+    <div ref={ref} className="sheet absolute bottom-6 right-6 max-lg:bottom-[calc(var(--dock)+92px)] max-lg:right-4 flex items-center gap-2 !rounded-full !bg-[#151211] px-4 py-2 opacity-0">
       <span data-glow className="absolute inset-0 rounded-full" style={{ boxShadow: `0 0 0 1px ${ACCENT}` }} />
       <span className="glow-dot" />
       <span className="font-display text-lg font-extrabold leading-none text-text">{count}</span>
@@ -372,13 +372,13 @@ export default function GameLayer() {
 
       {streak && <Streak key="streak" count={streak.count} />}
 
-      <div className="absolute inset-x-0 top-5 flex flex-col items-center gap-3">
+      <div className="absolute inset-x-0 top-5 flex flex-col items-center gap-3 max-lg:top-[calc(var(--top-h)+12px)] max-lg:px-4">
         {achs.map((a) => (
           <AchCard key={a.id} a={a} onDone={() => setAchs((l) => l.filter((i) => i.id !== a.id))} />
         ))}
       </div>
 
-      <div className="absolute inset-x-0 bottom-6 flex flex-col items-center gap-2">
+      <div className="absolute inset-x-0 bottom-6 flex flex-col items-center gap-2 max-lg:bottom-[calc(var(--dock)+92px)] max-lg:px-4">
         {toasts.map((t) => (
           <ToastItem key={t.id} t={t} onDone={() => setToasts((l) => l.filter((i) => i.id !== t.id))} />
         ))}

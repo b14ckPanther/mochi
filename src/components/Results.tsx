@@ -27,13 +27,14 @@ export default function Results({ r }: { r: RunResult | null }) {
           const slow = t.ok && t.ms > LIMIT_MS;
           const label = t.sample ? `Sample ${t.i + 1}` : `Hidden ${t.i + 1}${t.big ? ' · large' : ''}`;
           return (
-            <div key={t.i} className="flex gap-4 px-6 py-3 text-[14px]">
-              <span className={`w-20 shrink-0 font-medium ${slow ? 'text-hot' : t.ok ? 'text-good' : 'text-bad'}`}>{slow ? 'Too slow' : t.ok ? 'Pass' : t.err ? 'Error' : 'Wrong'}</span>
-              <div className="min-w-0 flex-1">
+            <div key={t.i} className="flex gap-4 px-6 py-3 text-[14px] max-lg:flex-wrap max-lg:gap-x-3 max-lg:gap-y-0 max-lg:px-5">
+              <span className={`w-20 shrink-0 font-medium max-lg:w-auto ${slow ? 'text-hot' : t.ok ? 'text-good' : 'text-bad'}`}>{slow ? 'Too slow' : t.ok ? 'Pass' : t.err ? 'Error' : 'Wrong'}</span>
+              {/* on phones the label sits on the line with the sample, and the details get the full width */}
+              <div className="min-w-0 flex-1 max-lg:contents">
                 <span className="text-mute">{label} · <span className="t-num">{t.ms} ms</span></span>
-                {!t.ok && (t.sample || !t.big) && <pre className="mt-2 whitespace-pre-wrap break-all rounded-xl bg-well px-3.5 py-2.5 font-mono text-[13px] leading-relaxed text-soft">{`input     ${t.input}\nexpected  ${t.exp}\nyou gave  ${t.got}${t.err ? '\n' + t.err : ''}`}</pre>}
-                {!t.ok && !t.sample && t.big && <pre className="mt-2 whitespace-pre-wrap rounded-xl bg-well px-3.5 py-2.5 font-mono text-[13px] text-soft">{t.err || 'Wrong answer on a large input. Check edge cases.'}</pre>}
-                {slow && <p className="mt-1 text-[13px] text-mute">Correct, but over {LIMIT_MS} ms. In the real OA this would fail.</p>}
+                {!t.ok && (t.sample || !t.big) && <pre className="mt-2 whitespace-pre-wrap break-all rounded-xl max-lg:w-full bg-well px-3.5 py-2.5 font-mono text-[13px] leading-relaxed text-soft">{`input     ${t.input}\nexpected  ${t.exp}\nyou gave  ${t.got}${t.err ? '\n' + t.err : ''}`}</pre>}
+                {!t.ok && !t.sample && t.big && <pre className="mt-2 whitespace-pre-wrap rounded-xl max-lg:w-full bg-well px-3.5 py-2.5 font-mono text-[13px] text-soft">{t.err || 'Wrong answer on a large input. Check edge cases.'}</pre>}
+                {slow && <p className="mt-1 text-[13px] text-mute max-lg:w-full">Correct, but over {LIMIT_MS} ms. In the real OA this would fail.</p>}
               </div>
             </div>
           );

@@ -44,7 +44,7 @@ export default function Mock() {
         <dl className="flex gap-8 text-[13.5px] text-mute">{[['2', 'problems'], ['70', 'minutes'], ['0', 'hints']].map(([n, t]) => <div key={t} className="flex items-baseline gap-2"><dt className="font-display text-[26px] font-extrabold leading-none tracking-[-0.03em] text-text">{n}</dt><dd>{t}</dd></div>)}</dl>
       </div>
       <h2 className="t-section mb-5 mt-20">Past mocks</h2>
-      {s.mocks.length ? <div className="rows max-w-[780px]">{s.mocks.map((x, i) => <div key={i} className="flex flex-wrap gap-x-6 gap-y-1 py-4 text-[14.5px]"><span className="t-num w-24 text-mute">{x.date}</span><span className="flex-1 text-soft">{x.names}</span><span className="t-num text-text">{x.score}</span><span className="w-16 text-right text-mute">{x.min} min</span></div>)}</div> : <p className="text-[15px] text-mute">None yet.</p>}
+      {s.mocks.length ? <div className="rows max-w-[780px]">{s.mocks.map((x, i) => <div key={i} className="flex flex-wrap gap-x-6 gap-y-1 py-4 text-[14.5px]"><span className="t-num w-24 text-mute">{x.date}</span><span className="flex-1 text-soft max-lg:order-last max-lg:basis-full">{x.names}</span><span className="t-num text-text max-lg:ml-auto">{x.score}</span><span className="w-16 text-right text-mute">{x.min} min</span></div>)}</div> : <p className="text-[15px] text-mute">None yet.</p>}
     </div>
   );
   const left = Math.max(0, LIMIT - Math.floor((now - m.t0) / 1000));
