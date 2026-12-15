@@ -2,7 +2,7 @@
 
 /**
  * The credits. Mochi has run off with the maker's name, balanced on its sprout, and a small
- * figure in a hoodie is chasing it up and down the bottom of the screen. Mochi hops away from the
+ * Nour (the portfolio's own 3D model) is chasing it up and down the bottom of the screen. Mochi hops away from the
  * figure and from the visitor's pointer until it is out of breath or somebody catches it (a click,
  * a tap, or the button). Then the name drops back into place.
  *
@@ -11,6 +11,7 @@
  * no 3D scene, there is no chase at all: the name is simply there.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
+import NourFigure from './NourFigure';
 import { clamp } from './film';
 import { sound } from './sound';
 import { lp } from './store';
@@ -22,52 +23,6 @@ const HI = 0.87;
 
 type Phase = 'still' | 'chase' | 'caught';
 type Pose = 'run' | 'skid' | 'catch' | 'phew' | 'idle';
-
-/** The maker, as a toy: a hoodie, a laptop under one arm, and no face at all. */
-function Figure() {
-  return (
-    <svg viewBox="0 0 72 96" aria-hidden="true">
-      <defs>
-        <clipPath id="lp-fig-hood-clip">
-          <path d="M21 23C21 11 28 4 38 4s15 6 15 15c0 10-6 16-15 16-8 0-13-2-17-6z" />
-        </clipPath>
-      </defs>
-      <g className="lp-fig-all">
-        <g className="lp-fig-leg lp-fig-leg--b">
-          <path d="M33 60v22" />
-          <path className="lp-fig-shoe" d="M31 85h10" />
-        </g>
-        <g className="lp-fig-arm lp-fig-arm--b">
-          <path d="M31 40l-9 13" />
-        </g>
-        <g className="lp-fig-leg lp-fig-leg--a">
-          <path d="M39 60v22" />
-          <path className="lp-fig-shoe" d="M37 85h10" />
-        </g>
-        <path className="lp-fig-body" d="M24 44c0-9 5-14 12-14s12 5 12 14v15c0 3-2 5-5 5H29c-3 0-5-2-5-5z" />
-        <path className="lp-fig-pocket" d="M30 55c1 3 3 4 6 4s5-1 6-4" />
-        <path className="lp-fig-hood" d="M21 23C21 11 28 4 38 4s15 6 15 15c0 10-6 16-15 16-8 0-13-2-17-6z" />
-        <ellipse className="lp-fig-void" cx="47.5" cy="19.5" rx="7.6" ry="10.5" clipPath="url(#lp-fig-hood-clip)" />
-        <path className="lp-fig-cord" d="M43 33v8M47 32v6" />
-        <g className="lp-fig-arm lp-fig-arm--a">
-          <path d="M40 41l7 11" />
-          <g className="lp-fig-laptop">
-            <rect x="38" y="47" width="21" height="14" rx="2.4" />
-            <path d="M48.5 50.4v7.2M45.4 52.2l6.2 3.6M45.4 55.8l6.2-3.6" />
-          </g>
-        </g>
-      </g>
-      <g className="lp-fig-dust">
-        <circle cx="14" cy="86" r="3.2" />
-        <circle cx="7" cy="82" r="2.2" />
-        <circle cx="19" cy="80" r="1.6" />
-      </g>
-      <g className="lp-fig-puff">
-        <path d="M58 20c3-1 5 0 6 2M60 27c3 0 5 1 6 3" />
-      </g>
-    </svg>
-  );
-}
 
 export default function Maker({ live }: { live: boolean }) {
   const root = useRef<HTMLElement>(null);
@@ -385,7 +340,7 @@ export default function Maker({ live }: { live: boolean }) {
             {NAME}
           </div>
           <div ref={fig} className="lp-fig" data-pose="idle" aria-hidden="true">
-            <Figure />
+            <NourFigure />
           </div>
         </>
       ) : null}
