@@ -16,6 +16,7 @@ export function registerBridge(b: Bridge | null) { bridge = b; if (!b) stopWatch
 export type FeedItem =
   | { kind: 'say'; text: string }
   | { kind: 'act'; text: string }
+  | { kind: 'draw'; code: string; title: string }
   | { kind: 'me'; text: string }
   | { kind: 'turn'; task: string; minutes?: number };
 type Block = { type: string; [k: string]: unknown };
@@ -47,6 +48,7 @@ async function runTool(name: string, input: Record<string, unknown>): Promise<{ 
   switch (name) {
     case 'say': { push({ kind: 'say', text: String(input.text || '').replace(/^\s*\[mood:\w+\]\s*/, '') }); react((input.mood as Mood) || 'talking', 5000); return { text: 'said' }; }
     case 'point': { const lines = (input.lines as number[]) || []; ed?.agentMark(lines, String(input.note || '')); holdMood('pointing'); if (lines.length) { sparkFocus.line = Math.min(...lines); sparkFocus.until = Date.now() + 6000; } push({ kind: 'act', text: `Pointed at line${lines.length > 1 ? 's' : ''} ${lines.join(', ')}` }); return { text: 'highlighted' }; }
+    case 'draw': { const c = String(input.mermaid || '').trim(); if (!c) return { text: 'nothing to draw' }; push({ kind: 'draw', code: c, title: String(input.title || '') }); holdMood('pointing'); await new Promise((r) => setTimeout(r, 1600)); return { text: 'drawn. The learner can see it next to their code.' }; }
     case 'clear_marks': { ed?.agentClearMarks(); return { text: 'cleared' }; }
     case 'write': { if (!ed) return { text: 'no editor' }; const at = Number(input.before_line) || 1; const c = String(input.code || '');
       push({ kind: 'act', text: `Typing ${c.split('\n').length} line${c.split('\n').length > 1 ? 's' : ''} at line ${at}` }); holdMood('pointing');
@@ -65,10 +67,13 @@ async function runTool(name: string, input: Record<string, unknown>): Promise<{ 
 
 /* ---------- the loop ---------- */
 let nextId = 1;
+const queued: string[] = [];
 sleepBlockers.push(() => !!session?.busy);
 const alive = (id: number) => session !== null && session.id === id;
 async function turn(userText: string) {
-  if (!session || session.busy) return;
+  if (!session) return;
+  // the learner spoke while Mochi was working: answer right after this turn instead of dropping it
+  if (session.busy) { if (!userText.startsWith('OBSERVATION')) queued.push(userText); return; }
   const s0 = session; const sid = s0.id;
   if (s0.msgs.length > 46) { s0.msgs.length = 0; s0.msgs.push({ role: 'user', content: ctxBlock('We are continuing a live session that was getting long. Pick up from the current code. ' + userText) }); }
   else s0.msgs.push({ role: 'user', content: ctxBlock(userText) });
@@ -100,6 +105,7 @@ async function turn(userText: string) {
     if (stop) break;
   }
   if (alive(sid)) { set({ busy: false, waiting: true }); lastAgentAt = Date.now(); baseline = bridge?.editor()?.getValue() ?? ''; }
+  if (alive(sid) && queued.length) { const next = queued.splice(0).join('\n'); void turn(next); }
 }
 
 export function startSession(view: string, mode: 'guide' | 'solve') {
@@ -110,7 +116,7 @@ export function startSession(view: string, mode: 'guide' | 'solve') {
     ? 'Start a GUIDE session. Greet me in one line, then begin.'
     : 'Start a SOLVE session: solve it in front of me, step by step, explaining how to deal with this kind of question.');
 }
-export function endSession() { session = null; stopWatching(); bridge?.editor()?.agentClearMarks(); emit(); play('close'); react('happy', 2500); }
+export function endSession() { queued.length = 0; session = null; stopWatching(); bridge?.editor()?.agentClearMarks(); emit(); play('close'); react('happy', 2500); }
 export function sayToAgent(text: string) { if (!session) return false; push({ kind: 'me', text }); turn(`The learner says: ${text}`); return true; }
 export function learnerDone() { push({ kind: 'me', text: 'Done. Check it.' }); turn("I've done the step. Check my code and tell me what's next."); }
 export function learnerStuck() { push({ kind: 'me', text: "I'm stuck on this step." }); turn("I'm stuck on this step. Help me with a smaller hint, or show the line if I've already tried twice."); }
