@@ -13,6 +13,8 @@ export default function Privacy() {
       <p>Don't put personal or sensitive information in your messages or code that the teacher doesn't need.</p>
       <h2>Daily message limits</h2>
       <p>To keep Mochi free, each person gets a few messages with the AI teacher a day. For guests, Mochi counts them by a scrambled, one-way code made from your internet address. The address itself is never stored, and the code can’t be turned back into it. For signed-in learners, the count is kept with the account. Counts only matter for the day they count.</p>
+      <h2>If you use your own Claude key</h2>
+      <p>You can give Mochi your own Claude API key to remove the daily limit. It is saved in your browser only and is not added to your account. It is sent with each request to Mochi’s server, which passes it to Anthropic for that one call and never stores or logs it. Messages sent with your key are billed to you by Anthropic. Remove it in the app at any time, or delete it in the Claude Console to stop it working everywhere.</p>
       <h2>If you sign in</h2>
       <p>Where sign-in is available, you sign in with Google or GitHub. Mochi then stores:</p>
       <ul>

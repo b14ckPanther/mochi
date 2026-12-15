@@ -81,6 +81,7 @@ Every lesson moves through five stages: the problem, a quiz on the approach, hin
 - **A LeetCode list** with links to each problem's solutions.
 - **Progress.** A completion percentage, per-lesson progress, XP, levels and achievements. Sign in with Google or GitHub and it follows you to every device.
 - **Install it.** On a phone, add it to your home screen and it runs as an app.
+- **Bring your own key.** Paste a Claude API key and the daily limit goes away, and you pick Opus, Sonnet or Haiku. It stays in your browser and is never stored on the server.
 
 ## Meet Mochi
 
@@ -227,7 +228,6 @@ All three run in CI on every push, with a production build.
 
 ## Roadmap
 
-- Use your own Claude key in the app, with no daily limit
 - More languages for the code editor (Java and C++)
 - More lessons: graphs, dynamic programming and intervals
 - Recorded sessions you can replay

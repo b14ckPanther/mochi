@@ -1,4 +1,5 @@
 'use client';
+import { claudeHeaders } from './ownkey-client';
 import { useSyncExternalStore } from 'react';
 import type { EditorHandle } from '@/components/CodeEditor';
 import { setState, getState } from './store';
@@ -96,7 +97,7 @@ async function turn(userText: string) {
   for (let i = 0; i < 14 && alive(sid); i++) {
     let res: { content?: Block[]; stop_reason?: string; error?: string; plan?: string; pass?: string };
     try {
-      const r = await fetch('/api/agent', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: s0.msgs, model: getState().model, pass }) });
+      const r = await fetch('/api/agent', { method: 'POST', headers: claudeHeaders(), body: JSON.stringify({ messages: s0.msgs, model: getState().model, pass }) });
       res = await r.json();
       if (r.status === 429 && (res.error === 'LIMIT' || res.error === 'BUSY_TODAY')) res = { error: limitMessage(res) };
       if (res.pass) pass = res.pass;
@@ -104,7 +105,7 @@ async function turn(userText: string) {
     if (!alive(sid)) return;
     if (res.error || !res.content) {
       s0.msgs.pop();
-      set({ busy: false, waiting: true, error: /^(LIMIT_|BUSY_TODAY)/.test(res.error || '') ? res.error! : res.error === 'NO_KEY' ? 'Mochi is not connected. Add your API key to .env.local.' : res.error === 'ERR_RATE' ? 'Too many requests. Try again in a few seconds.' : res.error === 'ERR_BUSY' ? 'The API is busy. Try again in a moment.' : 'Something went wrong: ' + res.error });
+      set({ busy: false, waiting: true, error: /^(LIMIT_|BUSY_TODAY)/.test(res.error || '') ? res.error! : res.error === 'NO_KEY' ? 'Mochi is not connected. Add your API key to .env.local.' : res.error === 'ERR_KEY' ? 'Your Claude key was not accepted. Check it on the Your Claude key page.' : res.error === 'ERR_RATE' ? 'Too many requests. Try again in a few seconds.' : res.error === 'ERR_BUSY' ? 'The API is busy. Try again in a moment.' : 'Something went wrong: ' + res.error });
       react('sad', 2500); void refreshAllowance(); return;
     }
     s0.msgs.push({ role: 'assistant', content: res.content });

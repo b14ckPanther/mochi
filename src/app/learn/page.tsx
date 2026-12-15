@@ -24,6 +24,7 @@ import { afterProgress } from '@/lib/progress';
 import { item, passed, setState } from '@/lib/store';
 import { play } from '@/lib/sfx';
 import Pwa from '@/components/Pwa';
+import { OwnKey } from '@/components/views/OwnKey';
 import { ProgressSync } from '@/components/Account';
 import { course } from '@/lib/course';
 import MobileNav from '@/components/MobileNav';
@@ -32,10 +33,10 @@ export default function Page() {
   const s = useAppState();
   const [mounted, setMounted] = useState(false);
   useEffect(() => {
-    // app shortcuts: /learn?go=next|cards|mock|progress
+    // app shortcuts: /learn?go=next|cards|mock|progress|key
     const go = new URLSearchParams(window.location.search).get('go');
     if (go) {
-      setState((x) => { x.view = go === 'next' ? course(x).next.view : go === 'cards' || go === 'mock' || go === 'progress' ? go : x.view; });
+      setState((x) => { x.view = go === 'next' ? course(x).next.view : go === 'cards' || go === 'mock' || go === 'progress' || go === 'key' ? go : x.view; });
       window.history.replaceState(null, '', '/learn');
     }
   }, []);
@@ -59,6 +60,7 @@ export default function Page() {
   else if (v === 'progress') body = <Progress />;
   else if (v === 'kit') body = <Kit />;
   else if (v === 'sheet') body = <Sheet />;
+  else if (v === 'key') body = <OwnKey />;
   else if (v === 'cards') body = <Cards unlocked={LESSONS.filter((l: { id: string }) => passed(item(s, l.id))).map((l: { id: string }) => l.id)} review={s.review}
     onReview={(id, knew) => { play(knew ? 'pass' : 'card'); setState((x) => { const b = knew ? Math.min(5, (x.review[id]?.box || 1) + 1) : 1; x.review[id] = { box: b, due: nextDue(b, Date.now()) }; }); }} />;
   else body = <Home />;

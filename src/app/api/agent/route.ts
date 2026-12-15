@@ -3,6 +3,7 @@ import { TUTOR_SYSTEM } from '@/lib/prompt';
 import { AGENT_ADDENDUM } from '@/lib/agent-prompt';
 import { charge, secret, spend, who } from '@/lib/limits';
 import { makeTurnPass, modelFor, readTurnPass, TURN_CALLS } from '@/lib/quota';
+import { ownKeyFrom, ownModel } from '@/lib/ownkey';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -31,8 +32,11 @@ const TOOLS: Anthropic.Tool[] = [
 ];
 
 export async function POST(req: Request) {
-  if (!process.env.ANTHROPIC_API_KEY) return Response.json({ error: 'NO_KEY' }, { status: 401 });
+  // their own key: billed to them, so no daily limit, no turn pass and any model
+  const own = ownKeyFrom(req.headers);
+  if (!own && !process.env.ANTHROPIC_API_KEY) return Response.json({ error: 'NO_KEY' }, { status: 401 });
   const body = (await req.json()) as { messages: Anthropic.MessageParam[]; model?: string; pass?: string };
+  if (own) return answer(new Anthropic({ apiKey: own }), ownModel(body.model), body.messages, async () => {}, undefined);
   const w = await who();
   const model = modelFor(w.plan, body.model);
   // a follow-up call inside a turn shows the pass the first call got, and spends no message;
@@ -42,17 +46,20 @@ export async function POST(req: Request) {
   const paid = await charge(w, !passId);
   if (!paid.ok) return Response.json(paid.body, { status: paid.status });
   const pass = passId ? body.pass : makeTurnPass(w.key, secret()).pass;
-  const client = new Anthropic();
+  return answer(new Anthropic(), model, body.messages, paid.refund, pass);
+}
+
+async function answer(client: Anthropic, model: string, messages: Anthropic.MessageParam[], refund: () => Promise<void>, pass: string | undefined) {
   try {
     const stream = client.messages.stream({
       model, max_tokens: 6000, thinking: { type: 'adaptive' },
       system: [{ type: 'text', text: TUTOR_SYSTEM + '\n' + AGENT_ADDENDUM, cache_control: { type: 'ephemeral' } }],
-      tools: TOOLS, messages: body.messages,
+      tools: TOOLS, messages,
     });
     const fin = await stream.finalMessage();
     return Response.json({ content: fin.content, stop_reason: fin.stop_reason, pass });
   } catch (e: unknown) {
-    await paid.refund();
+    await refund();
     const status = (e as { status?: number }).status ?? 500;
     return Response.json({ error: status === 401 ? 'ERR_KEY' : status === 429 ? 'ERR_RATE' : status === 529 || status === 503 ? 'ERR_BUSY' : 'ERR_OTHER: ' + String((e as Error).message || e) }, { status });
   }

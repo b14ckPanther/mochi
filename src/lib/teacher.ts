@@ -1,4 +1,5 @@
 'use client';
+import { claudeHeaders, readKey } from './ownkey-client';
 import { useSyncExternalStore } from 'react';
 import { CX, DRILLS, LESSONS, REFS } from './content';
 import { getState, item, passed, setState, type ChatMsg } from './store';
@@ -9,13 +10,15 @@ export type Mood = 'idle' | 'thinking' | 'talking' | 'pointing' | 'celebrate' | 
 
 /* ---------- live teacher state (not saved) ---------- */
 /** today's messages: null limit means no cap (the owner, or local development) */
-export type Allowance = { plan: 'guest' | 'account' | 'owner'; limit: number | null; left: number | null; model: string | null };
+export type Allowance = { plan: 'guest' | 'account' | 'owner' | 'own'; limit: number | null; left: number | null; model: string | null };
 type Live = { asleep: boolean; mood: Mood; busy: boolean; stream: string; error: string | null; connected: boolean | null; allowance: Allowance | null };
 let live: Live = { asleep: false, mood: 'idle', busy: false, stream: '', error: null, connected: null, allowance: null };
 const subs = new Set<() => void>();
 const setLive = (p: Partial<Live>) => { live = { ...live, ...p }; subs.forEach((f) => f()); };
 /** Ask the server how many messages are left today. */
 export async function refreshAllowance() {
+  // their own key: no count, any model
+  if (readKey()) { setLive({ allowance: { plan: 'own', limit: null, left: null, model: null } }); return; }
   try { const r = await fetch('/api/usage', { cache: 'no-store' }); if (r.ok) setLive({ allowance: (await r.json()) as Allowance }); } catch { /* keep the last one */ }
 }
 /** Mochi can't answer once today's messages are spent: pets and other free things wait too */
@@ -68,7 +71,8 @@ export function watchSleep() {
 }
 
 export async function checkConnection() {
-  try { const r = await fetch('/api/tutor'); const j = await r.json(); setLive({ connected: !!j.connected }); } catch { setLive({ connected: false }); }
+  if (readKey()) setLive({ connected: true });
+  else try { const r = await fetch('/api/tutor'); const j = await r.json(); setLive({ connected: !!j.connected }); } catch { setLive({ connected: false }); }
   void refreshAllowance();
 }
 
@@ -132,7 +136,7 @@ export async function ask(view: string, text: string, show?: string): Promise<st
   const msgs = hist.map((m, i) => ({ role: m.role, content: i === hist.length - 1 ? `<context>\n${contextText(view)}\n\n${profile()}\n</context>\n\n${m.content}` : m.content }));
   let txt = '';
   try {
-    const r = await fetch('/api/tutor', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ messages: msgs, model: getState().model }) });
+    const r = await fetch('/api/tutor', { method: 'POST', headers: claudeHeaders(), body: JSON.stringify({ messages: msgs, model: getState().model }) });
     if (r.status === 401) throw new Error('NO_KEY');
     if (r.status === 429) { const j = await r.json().catch(() => ({})); throw new Error(limitMessage(j)); }
     if (!r.ok || !r.body) throw new Error('ERR_OTHER:' + r.status);
@@ -147,7 +151,7 @@ export async function ask(view: string, text: string, show?: string): Promise<st
     }
   } catch (e) {
     const code = String((e as Error).message);
-    const msg = /^(LIMIT_|BUSY_TODAY)/.test(code) ? code : code === 'NO_KEY' ? 'NO_KEY' : code === 'ERR_KEY' ? 'Your API key was not accepted. Check .env.local.' : code === 'ERR_RATE' ? 'Too many requests right now. Wait a few seconds and try again.' : code === 'ERR_BUSY' ? 'The API is busy right now. Try again in a moment.' : 'Something went wrong: ' + code.replace('ERR_OTHER:', '');
+    const msg = /^(LIMIT_|BUSY_TODAY)/.test(code) ? code : code === 'NO_KEY' ? 'NO_KEY' : code === 'ERR_KEY' ? (readKey() ? 'Your Claude key was not accepted. Check it on the Your Claude key page.' : 'Your API key was not accepted. Check .env.local.') : code === 'ERR_RATE' ? 'Too many requests right now. Wait a few seconds and try again.' : code === 'ERR_BUSY' ? 'The API is busy right now. Try again in a moment.' : 'Something went wrong: ' + code.replace('ERR_OTHER:', '');
     setState((s) => { s.chats[key].pop(); });
     setLive({ busy: false, stream: '', error: msg }); react(msg.startsWith('LIMIT') ? 'encourage' : 'sad', 3000);
     void refreshAllowance();
