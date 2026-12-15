@@ -135,6 +135,7 @@ export default function TeacherPanel() {
   });
 
   const busy = live.busy || !!(inSession && sess?.busy);
+  const lastDraw = inSession && sess ? sess.feed.map((f) => f.kind).lastIndexOf('draw') : -1;
   const canSend = !((inSession ? !!sess?.busy : live.busy) || !q.trim());
 
   // what Mochi said last, so the closed sheet can show an unread dot and a one-line peek
@@ -236,10 +237,9 @@ export default function TeacherPanel() {
           <div className="space-y-3 pb-2">
             <div className="flex items-center justify-between text-[12.5px] text-soft"><span className="flex items-center gap-2"><span className="glow-dot !h-[6px] !w-[6px]" />Live session · {sess.mode === 'guide' ? 'guiding you' : 'solving with you'}</span>
               <button onClick={endSession} className="btn btn-xs">End session</button></div>
-            {(() => { let k = -1; sess.feed.forEach((f, i) => { if (f.kind === 'draw') k = i; }); const d = k >= 0 ? sess.feed[k] : null;
-              return d && d.kind === 'draw' ? <div className="sticky top-0 z-10 -mx-1 bg-[#0c0c0d]/95 px-1 pb-2 pt-1 backdrop-blur max-lg:backdrop-blur-none [&_figure]:max-h-[300px] [&_.mochi-drawing]:max-h-[256px] [&_.mochi-drawing]:overflow-auto"><Drawing key={'pin' + k} code={d.code} title={d.title} /></div> : null; })()}
+            {/* drawings sit in the feed where Mochi made them, small; only the newest is open */}
             {sess.feed.map((f, i) => f.kind === 'say' ? <div key={i} className="rise prose-t speech text-[14.5px]" dangerouslySetInnerHTML={{ __html: mdToHtml(f.text) }} />
-              : f.kind === 'draw' ? <div key={i} className="rise flex items-center gap-2 pl-1 font-mono text-[12.5px] text-mute"><span className="h-1 w-1 rounded-full bg-accent" />Drew: {f.title || 'a diagram'} (pinned above)</div>
+              : f.kind === 'draw' ? (i === lastDraw ? <Drawing key={i} code={f.code} title={f.title} /> : <OldDrawing key={i} code={f.code} title={f.title} />)
               : f.kind === 'act' ? <div key={i} className="rise flex items-center gap-2 pl-1 font-mono text-[12.5px] text-mute"><span className="h-1 w-1 rounded-full bg-accent" />{f.text}</div>
               : f.kind === 'me' ? <div key={i} className="rise speech-me">{f.text}</div>
               : <div key={i} className={`rise rounded-[20px] px-4 py-3.5 ${i === sess.feed.length - 1 && sess.waiting ? 'sheet-lit' : 'sheet opacity-60'}`}>
@@ -304,6 +304,14 @@ export default function TeacherPanel() {
     </aside>
     <MochiButton open={sheet} busy={busy} unread={unread} peek={peek} onOpen={() => { play('open'); setTeacherOpen(true); }} onPeekDone={() => setPeek(null)} />
   </>);
+}
+
+/** An earlier drawing, folded to one line so it doesn't take over the feed. */
+function OldDrawing({ code, title }: { code: string; title: string }) {
+  const [open, setOpen] = useState(false);
+  if (open) return <div><Drawing code={code} title={title} /><button onClick={() => setOpen(false)} className="btn btn-ghost btn-xs mt-1">Fold it</button></div>;
+  return <div className="flex items-center gap-2 pl-1 font-mono text-[12.5px] text-mute"><span className="h-1 w-1 rounded-full bg-accent" />Drew: {title || 'a diagram'}
+    <button onClick={() => setOpen(true)} className="btn btn-ghost btn-xs !py-0.5 font-sans">Show</button></div>;
 }
 
 const isLimit = (code: string) => /^(LIMIT_|BUSY_TODAY)/.test(code);
