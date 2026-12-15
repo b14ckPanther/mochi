@@ -195,7 +195,7 @@ export default function TeacherPanel() {
         </div>
       </header>
 
-      <div ref={stage} className={`relative min-h-[clamp(190px,28vh,262px)] flex-1 max-lg:min-h-0 max-lg:flex-none ${s.view === 'start' || s.roam ? 'max-lg:h-[150px]' : 'max-lg:h-[clamp(176px,27dvh,250px)]'}`}>
+      <div ref={stage} className={`relative min-h-[clamp(190px,28vh,262px)] flex-1 max-lg:min-h-0 max-lg:flex-none ${s.view === 'start' || s.roam ? 'max-lg:h-[150px]' : 'max-lg:h-[clamp(150px,24dvh,240px)]'}`}>
         <div className="stage-floor" style={{ opacity: s.view === 'start' || s.roam ? 0.35 : busy ? 1.4 : 1 }} />
         {s.view === 'start' ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-10 text-center">
