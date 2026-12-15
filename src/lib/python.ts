@@ -1,5 +1,6 @@
 'use client';
 import { REFS } from './content';
+import { fnName, type Lang } from './lang';
 
 export type TestRow = { i: number; sample: boolean; ok: boolean; ms: number; err: string | null; input: string; exp: string; got: string; big: boolean };
 export type RunResult = { timeout: true } | { error: string } | TestRow[];
@@ -30,13 +31,29 @@ function call<T>(msg: unknown, ms: number, onTimeout: T): Promise<T> {
     w.onmessage = (e) => {
       if (e.data.ready) { setReady(true); return; }
       clearTimeout(t); setReady(true);
-      res((e.data.result ?? e.data.out ?? e.data.trace) as T);
+      res((e.data.result ?? e.data.out ?? e.data.trace ?? e.data.cases) as T);
     };
     w.postMessage(msg);
   });
 }
-export function grade(item: Gradable, code: string, only: boolean) {
+export function grade(item: Gradable, code: string, only: boolean, lang: Lang = 'python'): Promise<RunResult> {
+  if (lang === 'javascript') return gradeJs(item, code, only);
   return call<RunResult>({ code, ref: item.ref || REFS[item.id], fname: item.id, samples: item.samples, gen: item.gen, seed: 42, only }, only ? 20000 : 45000, { timeout: true });
+}
+
+type Case = { args: unknown[]; exp: unknown; sample: boolean; big: boolean; input: string; expRepr: string };
+
+/** Python builds the cases and the right answers from its reference; JavaScript runs the learner's code on them. */
+async function gradeJs(item: Gradable, code: string, only: boolean): Promise<RunResult> {
+  const cases = await call<Case[] | { error: string }>({ cases: { ref: item.ref || REFS[item.id], fname: item.id, samples: item.samples, gen: item.gen, seed: 42, only } }, 30000, { error: 'Could not build the tests.' });
+  if (!Array.isArray(cases)) return cases;
+  return new Promise((res) => {
+    const w = new Worker('/js-worker.js');
+    const t = setTimeout(() => { w.terminate(); res({ timeout: true }); }, only ? 10000 : 20000);
+    w.onmessage = (e) => { clearTimeout(t); w.terminate(); res(e.data.result as RunResult); };
+    w.onerror = (e) => { clearTimeout(t); w.terminate(); res({ error: e.message || 'Your code could not run.' }); };
+    w.postMessage({ code, fname: fnName(item.id, 'javascript'), cases });
+  });
 }
 export function execCode(code: string) {
   return call<string>({ exec: code }, 15000, 'Stopped after 15 seconds. Is there an endless loop?');
