@@ -105,6 +105,8 @@ type Mode = 'wait' | 'live' | 'none';
 
 /** The way out, in milliseconds: the iris closes on the sprout, holds a beat, then shuts. */
 const EXIT = { close: 800, hold: 58, shut: [860, 1030], end: 1080, plain: 340 };
+/** on a phone the film runs on this share of the scroll it takes on a desk */
+const PHONE_PACE = 0.68;
 const SPROUT = 'M12 2.6v18.8M3.9 7.3l16.2 9.4M3.9 16.7l16.2-9.4';
 
 type Transition = { ready: Promise<void>; finished: Promise<void>; updateCallbackDone: Promise<void> };
@@ -273,6 +275,7 @@ export default function Landing() {
 
     let vw = 1;
     let vh = 1;
+    let pace = 1;
     let tops: number[] = [];
     let rowY: number[] = [];
     let wordX = 0;
@@ -286,6 +289,10 @@ export default function Landing() {
       vh = window.innerHeight;
       lp.layout = vw < 820 || vw / vh < 0.92 ? 'phone' : 'desk';
       el.dataset.layout = lp.layout;
+      // a phone plays the film on a shorter scroll: less thumb work between the moments
+      pace = lp.layout === 'phone' ? PHONE_PACE : 1;
+      const filmEl = el.querySelector<HTMLElement>('.lp-film');
+      if (filmEl) filmEl.style.height = `calc(${FILM_LEN + 1} * ${pace * 100}svh)`;
       const y = window.scrollY;
       tops = sections.map((node) => node.getBoundingClientRect().top + y);
       rowY = rows.map((node) => node.getBoundingClientRect().top + y + node.offsetHeight / 2);
@@ -355,7 +362,7 @@ export default function Landing() {
       const y = window.scrollY;
 
       // ---- where the page is
-      let raw = clamp(y / vh, 0, FILM_LEN);
+      let raw = clamp(y / (vh * pace), 0, FILM_LEN);
       let past = 0;
       const mid = y + vh * 0.5;
       const edge = vh * 0.3;
@@ -380,7 +387,7 @@ export default function Landing() {
       el.classList.toggle('lp-scrolled', s > 0.3);
 
       // ---- the film is fixed while it plays, then leaves with the page
-      const gone = Math.max(0, y - FILM_LEN * vh);
+      const gone = Math.max(0, y - FILM_LEN * vh * pace);
       const hide = gone > vh * 1.05;
       front.style.transform = back.style.transform = gone > 0 ? `translate3d(0,${-gone}px,0)` : '';
       front.style.visibility = back.style.visibility = hide ? 'hidden' : '';

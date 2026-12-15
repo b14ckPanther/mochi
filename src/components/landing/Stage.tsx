@@ -147,14 +147,9 @@ function World({ onFirstFrame, onSlow }: { onFirstFrame: () => void; onSlow: () 
     frames: 0,
     after: 0,
     cursor: '',
-    // the chase in the maker section: where Mochi is across the screen, and the hop that moves it
-    chaseW: 0,
-    chaseX: 0.74,
-    dFrom: 0.74,
-    dTo: 0.74,
-    dHop: 1,
-    dLen: 0.4,
-    dTall: 0.4,
+    // the backflip in the maker section: its clock (-1 when not flipping) and the last request seen
+    tau: -1,
+    flipAt: 0,
     // what has already been heard, so each moment of the film sounds once
     heard: { at: 0, typed: 0, dots: Array.from({ length: 12 }, () => 0), verdict: 0, marks: 0, cleared: false, lit: false, woke: false, snore: 0 },
   });
@@ -380,41 +375,64 @@ function World({ onFirstFrame, onSlow }: { onFirstFrame: () => void; onSlow: () 
       }
       s.lean += (0 - s.lean) * (1 - Math.exp(-dt * 10));
     }
-    // the chase: a change of place across the screen is one long hop
-    const chase = lp.chase;
-    const inMaker = clamp(1 - Math.abs(lp.after - 4) * 1.7);
-    s.chaseW += ((chase.on ? inMaker : 0) - s.chaseW) * (reduced ? 1 : 1 - Math.exp(-dt * 6));
-    if (!chase.on && s.chaseW < 0.02) s.chaseX = s.dFrom = s.dTo = chase.x;
-    else if (Math.abs(chase.x - s.dTo) > 0.001) {
-      s.dFrom = s.chaseX;
-      s.dTo = chase.x;
-      s.dHop = reduced ? 1 : 0;
-      const gap = Math.abs(s.dTo - s.dFrom);
-      s.dLen = 0.32 + 0.5 * gap;
-      s.dTall = 0.3 + 1.5 * gap;
+    // the backflip: crouch, launch, time all but stops at the top while the sprout paints the
+    // name, then it snaps back for the landing. `tau` runs 0..1; at the top it runs ~18x slower.
+    const fl = lp.flip;
+    if (fl.at && fl.at !== s.flipAt) {
+      s.flipAt = fl.at;
+      s.tau = reduced ? -1 : 0;
     }
-    if (s.dHop < 1) {
-      s.dHop = Math.min(1, s.dHop + dt / s.dLen);
-      s.chaseX = lerp(s.dFrom, s.dTo, smooth(s.dHop));
-      lift += s.dTall * 4 * s.dHop * (1 - s.dHop);
-      if (s.dHop >= 1) {
-        s.squashV += 3;
+    let flipRot = 0;
+    let bullet = 0;
+    if (s.tau >= 0) {
+      const tau = s.tau;
+      bullet = smooth(span(tau, 0.5, 0.56)) * (1 - smooth(span(tau, 0.7, 0.75)));
+      const before = tau;
+      s.tau += (dt / 1.05) * lerp(1, 0.055, bullet);
+      if (tau < 0.26) {
+        // the crouch: down into the floor, gathering itself
+        s.squash = lerp(s.squash, 0.2, 1 - Math.exp(-dt * 18));
+        s.squashV = 0;
+      } else {
+        const a = clamp((tau - 0.26) / 0.74);
+        lift += 1.75 * 4 * a * (1 - a);
+        flipRot = -Math.PI * 2 * (a < 0.5 ? 0.5 * Math.pow(2 * a, 1.6) : 1 - 0.5 * Math.pow(2 - 2 * a, 1.6));
+        if (before < 0.26) {
+          s.squashV -= 7;
+          sound('whoosh', 0.5, 0.8);
+        }
+        if (before < 0.53 && s.tau >= 0.53) sound('hint', 0.55, 0.7);
+      }
+      if (s.tau >= 1) {
+        s.tau = -1;
+        s.squashV += 6.5;
+        s.happyUntil = s.t + 2.6;
+        fl.landed = performance.now();
+        sound('click', 1, 0.42);
+        sound('allPass', 0.6);
         if (!press.current) {
           brain.press('sprout');
           brain.release();
         }
       }
-    } else s.chaseX = s.dTo;
+    }
+    fl.tau = s.tau;
+    fl.bullet = bullet;
+    fl.paint = s.tau < 0 ? (fl.landed > fl.at ? 1 : 0) : clamp((s.tau - 0.52) / 0.2);
 
     // squash on landing, stretch in the air
-    const airborne = Math.max(s.hop < 1 ? Math.sin(Math.PI * s.hop) : 0, s.dHop < 1 ? Math.sin(Math.PI * s.dHop) : 0);
+    const airborne = Math.max(s.hop < 1 ? Math.sin(Math.PI * s.hop) : 0, s.tau > 0.26 ? Math.sin(Math.PI * clamp((s.tau - 0.26) / 0.74)) : 0);
     s.squashV += (-170 * (s.squash + 0.07 * airborne) - 15 * s.squashV) * dt;
     s.squash += s.squashV * dt;
     const sq = reduced ? 0 : clamp(s.squash, -0.2, 0.22);
-    hopper.position.y = reduced ? 0 : lift;
+    // the flip turns about Mochi's middle, not its feet
+    const MID = 0.55;
+    hopper.position.y = reduced ? 0 : lift + MID - MID * Math.cos(flipRot);
+    hopper.position.z = reduced ? 0 : -MID * Math.sin(flipRot);
+    hopper.rotation.x = reduced ? 0 : flipRot;
     hopper.scale.set(1 + sq * 0.55, 1 - sq, 1 + sq * 0.55);
     hopper.rotation.z = reduced ? 0 : s.lean;
-    const turn = lerp(f.turn, chase.look * 0.5, s.chaseW);
+    const turn = f.turn;
     s.turn += (turn - s.turn) * (s.first || reduced ? 1 : 1 - Math.exp(-dt * 6));
     hopper.rotation.y = s.turn;
 
@@ -432,7 +450,7 @@ function World({ onFirstFrame, onSlow }: { onFirstFrame: () => void; onSlow: () 
     lp.lights = L;
 
     // ---- how it feels
-    const mood: TeacherMood = lp.exit ? 'celebrate' : open < OPEN.wake || sleeping ? 'sleep' : s.t < s.happyUntil ? 'happy' : open < OPEN.end ? 'idle' : s.chaseW > 0.5 && chase.mood ? chase.mood : f.mood;
+    const mood: TeacherMood = lp.exit ? 'celebrate' : open < OPEN.wake || sleeping ? 'sleep' : s.t < s.happyUntil ? 'happy' : open < OPEN.end ? 'idle' : s.tau >= 0 ? 'celebrate' : f.mood;
     if (mood !== s.mood) {
       if (s.mood === '') brain.prime(mood);
       else brain.setMood(mood);
@@ -452,8 +470,7 @@ function World({ onFirstFrame, onSlow }: { onFirstFrame: () => void; onSlow: () 
     // ---- what it watches: the visitor's pointer while it moves, the work otherwise
     const now = performance.now();
     const live = now - lp.moved < 2600;
-    if (s.chaseW > 0.5 && chase.look !== 0) brain.pointerAt(chase.look * 1.5, 0.52 + (s.t % 0.2 < 0.1 ? 0.006 : -0.006), true);
-    else if (live || !f.gaze) {
+    if (live || !f.gaze) {
       ray.setFromCamera(v.ndc.set(lp.px, lp.py), cam);
       const p = ray.ray.intersectPlane(FACE, v.hit);
       if (p) brain.pointerAt(p.x, p.y, now - lp.moved < 60000);
@@ -507,7 +524,14 @@ function World({ onFirstFrame, onSlow }: { onFirstFrame: () => void; onSlow: () 
       lens.cx = lerp(m.cx, lens.cx, pull);
       lens.cy = lerp(m.cy, lens.cy, pull);
     }
-    lens.cx = lerp(lens.cx, s.chaseX, s.chaseW);
+    // bullet time: the camera swings round and in while Mochi hangs at the top, then back
+    if (bullet > 0) {
+      lens.yaw += 38 * bullet;
+      lens.pitch -= 10 * bullet;
+      lens.d *= 1 - 0.22 * bullet;
+    }
+    // follow it up a little, so it rises in the frame without leaving it
+    if (s.tau >= 0) lens.y += lift * 0.12;
     if (leaving > 0) {
       // the way out: the lens closes on the sprout, wherever Mochi is
       lens.x = lerp(lens.x, v.a.x, leaving);
