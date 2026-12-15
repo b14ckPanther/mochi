@@ -18,7 +18,7 @@ export default function Privacy() {
       <ul>
         <li>your name, email address and profile picture, as given by Google or GitHub;</li>
         <li>a session record so you stay signed in (with the device's IP address and browser name, for security);</li>
-        <li>a copy of your progress, so it follows you across devices;</li>
+        <li>a copy of your progress, code, notes and settings, so it follows you across devices (your chats with Mochi stay in the browser);</li>
         <li>how many AI messages you have used each day, to apply the free daily limit.</li>
       </ul>
       <p>Mochi never sees your Google or GitHub password. This data is stored in a Postgres database run by Neon, in Frankfurt, Germany.</p>
