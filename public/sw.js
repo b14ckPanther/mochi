@@ -3,6 +3,7 @@ const VERSION = 'mochi-v1';
 const SHELL = `${VERSION}-shell`;
 const RUNTIME = `${VERSION}-runtime`;
 const PYODIDE = 'mochi-pyodide-v0.26.4'; // survives app updates, it is large and versioned by URL
+const MONACO = 'mochi-monaco'; // the editor, also versioned by URL
 const PRECACHE = ['/', '/learn', '/py-worker.js', '/icon.svg', '/icons/icon-192.png', '/icons/icon-512.png',
   '/fonts/Ubuntu-Regular.woff2', '/fonts/Ubuntu-Medium.woff2', '/fonts/Ubuntu-Bold.woff2', '/fonts/UbuntuMono-Regular.woff2',
   '/fonts/CabinetGrotesk-Bold.woff2', '/fonts/CabinetGrotesk-Extrabold.woff2'];
@@ -13,7 +14,7 @@ self.addEventListener('install', (e) => {
 
 self.addEventListener('activate', (e) => {
   e.waitUntil((async () => {
-    for (const k of await caches.keys()) if (!k.startsWith(VERSION) && k !== PYODIDE) await caches.delete(k);
+    for (const k of await caches.keys()) if (!k.startsWith(VERSION) && k !== PYODIDE && k !== MONACO) await caches.delete(k);
     await self.clients.claim();
   })());
 });
@@ -41,6 +42,7 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.hostname === 'cdn.jsdelivr.net' && url.pathname.startsWith('/pyodide/')) { e.respondWith(cacheFirst(req, PYODIDE)); return; }
+  if (url.hostname === 'cdn.jsdelivr.net' && url.pathname.startsWith('/npm/monaco-editor@')) { e.respondWith(cacheFirst(req, MONACO)); return; }
   if (url.origin !== self.location.origin) return;
   if (url.pathname.startsWith('/api/')) return; // the teacher is always live
   if (req.mode === 'navigate') { e.respondWith(networkFirst(req)); return; }
