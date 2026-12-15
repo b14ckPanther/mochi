@@ -508,6 +508,17 @@ aside[data-home='true'] .spill { opacity: 0; }
 @keyframes home-say { from { opacity: 0; transform: translateY(8px) scale(0.97); } }
 @media (prefers-reduced-motion: reduce) { .speech { animation: none !important; } }
 }
+
+/* the small print pages */
+.legal-body h2 { margin-top: 44px; font: 800 clamp(22px, 2.4vw, 28px) / 1.1 var(--font-display); letter-spacing: -0.02em; color: var(--color-text); }
+.legal-body p, .legal-body li { margin-top: 14px; font-size: 16.5px; line-height: 1.7; color: var(--color-soft, #b7aea5); }
+.legal-body ul { margin-top: 6px; padding-left: 20px; list-style: disc; }
+.legal-body li::marker { color: var(--color-accent); }
+.legal-body a { color: var(--color-text); text-decoration: underline; text-decoration-color: var(--color-accent); text-underline-offset: 4px; }
+
+.lp-foot-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; margin-top: 10px; pointer-events: auto; }
+.lp-foot-links a { color: inherit; text-decoration: underline; text-decoration-color: rgba(201, 214, 238, 0.3); text-underline-offset: 4px; }
+.lp-foot-links a:hover { color: #f7f9fd; }
 /* sound is on but the browser is still waiting for a first tap */
 .lp-sound[data-waiting='true'] { color: var(--lp-hot); }
 .lp-sound[data-waiting='true'] svg { animation: lp-sound-wait 1.6s ease-in-out infinite; }
