@@ -21,7 +21,8 @@ export type FeedItem =
   | { kind: 'turn'; task: string; minutes?: number };
 type Block = { type: string; [k: string]: unknown };
 type Msg = { role: 'user' | 'assistant'; content: string | Block[] };
-type Session = { id: number; view: string; mode: 'guide' | 'solve'; msgs: Msg[]; feed: FeedItem[]; busy: boolean; waiting: boolean; error: string | null };
+/** solved: the code passed the full hidden suite, so Mochi wraps up and hands out no more tasks */
+type Session = { id: number; view: string; mode: 'guide' | 'solve'; msgs: Msg[]; feed: FeedItem[]; busy: boolean; waiting: boolean; error: string | null; solved: boolean };
 let session: Session | null = null;
 const subs = new Set<() => void>();
 const emit = () => subs.forEach((f) => f());
@@ -58,14 +59,19 @@ async function runTool(name: string, input: Record<string, unknown>): Promise<{ 
       ed.agentDelete(a, b); await ed.agentInsert(a, String(input.code || '')); return { text: 'done.\n' + code() }; }
     case 'delete_lines': { if (!ed) return { text: 'no editor' }; ed.agentDelete(Number(input.start_line), Number(input.end_line)); push({ kind: 'act', text: `Deleted lines ${input.start_line}–${input.end_line}` }); return { text: 'done.\n' + code() }; }
     case 'run_tests': { if (!bridge) return { text: 'no tests here' }; const only = !!input.samples_only; push({ kind: 'act', text: only ? 'Running the samples' : 'Running all tests' }); holdMood('thinking');
-      const r = await bridge.run(only); push({ kind: 'act', text: r.split('\n')[0] }); return { text: r }; }
-    case 'your_turn': { push({ kind: 'turn', task: String(input.task || ''), minutes: input.minutes as number | undefined }); react('encourage', 3000); return { text: 'waiting for the learner', stop: true }; }
+      const r = await bridge.run(only); push({ kind: 'act', text: r.split('\n')[0] });
+      return { text: session?.solved && !only ? r + '\n' + SOLVED_NOTE : r }; }
+    case 'your_turn': {
+      // once it's solved there is nothing left to hand out: the task is dropped, not shown
+      if (session?.solved) return { text: 'The problem is solved, so no task was shown. Say anything else with say.', stop: true };
+      push({ kind: 'turn', task: String(input.task || ''), minutes: input.minutes as number | undefined }); react('encourage', 3000); return { text: 'waiting for the learner', stop: true }; }
     case 'stay_quiet': return { text: 'ok', stop: true };
   }
   return { text: 'unknown tool' };
 }
 
 /* ---------- the loop ---------- */
+const SOLVED_NOTE = 'ALL TESTS PASSED. The problem is fully solved. Wrap up now: one or two warm sentences of well done (you may name the complexity in a few words, and invite them to say it in the "Say it like in the interview" box). Then call stay_quiet. Do not call your_turn, do not draw, and give no new task.';
 let nextId = 1;
 const queued: string[] = [];
 sleepBlockers.push(() => !!session?.busy);
@@ -114,7 +120,7 @@ async function turn(userText: string) {
 }
 
 export function startSession(view: string, mode: 'guide' | 'solve') {
-  session = { id: nextId++, view, mode, msgs: [], feed: [], busy: false, waiting: false, error: null };
+  session = { id: nextId++, view, mode, msgs: [], feed: [], busy: false, waiting: false, error: null, solved: false };
   emit(); play('open'); startWatching();
   setState((x) => { x.roam = true; });
   turn(mode === 'guide'
@@ -133,7 +139,7 @@ let lastAgentAt = 0, lastEditAt = 0, baseline = '', lastSeen = '';
 function startWatching() {
   stopWatching(); lastAgentAt = Date.now(); lastEditAt = Date.now(); baseline = lastSeen = bridge?.editor()?.getValue() ?? '';
   watchT = setInterval(() => {
-    if (!session || session.busy || !session.waiting || !bridge) return;
+    if (!session || session.busy || !session.waiting || session.solved || !bridge) return;
     const now = Date.now(); const cur = bridge.editor()?.getValue() ?? '';
     if (cur !== lastSeen) { lastSeen = cur; lastEditAt = now; return; }
     if (now - lastAgentAt < 40000) return;
@@ -142,7 +148,17 @@ function startWatching() {
   }, 2000);
 }
 function stopWatching() { if (watchT) clearInterval(watchT); watchT = null; }
-export function notifyRun(summary: string, samplesOnly: boolean) {
-  if (!session || session.busy) return;
+/** A test run finished. byAgent: Mochi ran it with run_tests and reads the result itself. */
+export function notifyRun(summary: string, samplesOnly: boolean, allPass = false, byAgent = false) {
+  if (!session || (bridge && bridge.view !== session.view)) return;
+  if (!samplesOnly && allPass && !session.solved) {
+    // the full suite passed: Mochi wraps up once, then goes quiet
+    set({ solved: true }); stopWatching();
+    if (byAgent) return;
+    const msg = `OBSERVATION: the learner ran all tests: ${summary}\n${SOLVED_NOTE}`;
+    if (session.busy) queued.push(msg); else void turn(msg);
+    return;
+  }
+  if (byAgent || session.busy || session.solved) return;
   turn(`OBSERVATION: the learner ran ${samplesOnly ? 'the samples' : 'all tests'}: ${summary}`);
 }

@@ -242,15 +242,20 @@ export default function TeacherPanel() {
               : f.kind === 'draw' ? (i === lastDraw ? <Drawing key={i} code={f.code} title={f.title} /> : <OldDrawing key={i} code={f.code} title={f.title} />)
               : f.kind === 'act' ? <div key={i} className="rise flex items-center gap-2 pl-1 font-mono text-[12.5px] text-mute"><span className="h-1 w-1 rounded-full bg-accent" />{f.text}</div>
               : f.kind === 'me' ? <div key={i} className="rise speech-me">{f.text}</div>
-              : <div key={i} className={`rise rounded-[20px] px-4 py-3.5 ${i === sess.feed.length - 1 && sess.waiting ? 'sheet-lit' : 'sheet opacity-60'}`}>
+              : <div key={i} className={`rise rounded-[20px] px-4 py-3.5 ${i === sess.feed.length - 1 && sess.waiting && !sess.solved ? 'sheet-lit' : 'sheet opacity-60'}`}>
                   <div className="mb-1.5 flex items-center gap-2 text-[13px] font-medium text-hot"><Sprout size={12} />Your turn{f.minutes ? <span className="font-normal text-mute"> · {f.minutes} min</span> : ''}</div>
                   <div className="prose-t text-[14.5px] leading-relaxed" dangerouslySetInnerHTML={{ __html: mdToHtml(f.task) }} />
-                  {i === sess.feed.length - 1 && sess.waiting && <div className="mt-3 flex flex-wrap gap-1.5">
+                  {i === sess.feed.length - 1 && sess.waiting && !sess.solved && <div className="mt-3 flex flex-wrap gap-1.5">
                     <button onClick={learnerDone} className="btn btn-primary btn-xs">Done, check it</button>
                     <button onClick={learnerStuck} className="btn btn-xs">I'm stuck</button>
                     <button onClick={learnerShow} className="btn btn-xs">Show me this step</button></div>}
                 </div>)}
             {sess.busy && <div className="pulse pl-1 text-[13px] text-mute">Mochi is working…</div>}
+            {sess.solved && !sess.busy && <div className="rise sheet-lit rounded-[20px] px-4 py-3.5">
+                <div className="flex items-center gap-2 text-[13px] font-medium text-good"><Sprout size={12} />Solved. Every test passes.</div>
+                <p className="mt-1 text-[13.5px] leading-relaxed text-soft">That's the whole problem. Mochi won't hand out more steps here.</p>
+                <button onClick={endSession} className="btn btn-primary btn-xs mt-3">End session</button>
+              </div>}
             {sess.error && (isLimit(sess.error) ? <LimitCard code={sess.error} /> : <p className="text-[13px] text-bad">{sess.error}</p>)}
           </div>
         ) : live.connected === false ? (
