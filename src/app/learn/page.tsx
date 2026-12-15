@@ -15,6 +15,7 @@ import { bootPython } from '@/lib/python';
 import { unlockAudio } from '@/lib/sfx';
 import Progress from '@/components/views/Progress';
 import Footer from '@/components/Footer';
+import Entrance from '@/components/Entrance';
 import { ConfirmHost } from '@/components/Confirm';
 import GameLayer from '@/components/hud/GameLayer';
 import Cards from '@/components/views/Cards';
@@ -66,6 +67,7 @@ export default function Page() {
           <Footer /></div></main>
       <TeacherPanel />
       <ConfirmHost />
+      <Entrance />
       <Pwa />
       <GameLayer />
     </>
