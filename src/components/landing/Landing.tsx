@@ -9,6 +9,7 @@
  * film: the page does not move, the scroll position drives the camera and the story. After that
  * the page scrolls as a page, with Mochi still standing in it.
  */
+import { useSession } from '@/lib/auth-client';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -111,6 +112,18 @@ const SPROUT = 'M12 2.6v18.8M3.9 7.3l16.2 9.4M3.9 16.7l16.2-9.4';
 
 type Transition = { ready: Promise<void>; finished: Promise<void>; updateCallbackDone: Promise<void> };
 type TransitionDocument = Document & { startViewTransition?: (update: () => Promise<void> | void) => Transition };
+
+/** Sign in, or the signed-in learner's first name, in the landing header */
+function LandingAccount() {
+  const { data, isPending } = useSession();
+  if (isPending) return null;
+  const first = data?.user.name?.split(' ')[0];
+  return (
+    <Link className="lp-nav-plans" href="/signin" title={data ? `Signed in as ${data.user.email}` : undefined}>
+      {data ? first || 'Account' : 'Sign in'}
+    </Link>
+  );
+}
 
 export default function Landing() {
   const root = useRef<HTMLDivElement>(null);
@@ -573,9 +586,7 @@ export default function Landing() {
           <Link className="lp-nav-plans lp-nav-wide" href="/plans">
             Plans
           </Link>
-          <Link className="lp-nav-plans" href="/signin">
-            Sign in
-          </Link>
+          <LandingAccount />
           <a className="lp-nav-src" href={SOURCE} target="_blank" rel="noopener noreferrer">
             Source
           </a>

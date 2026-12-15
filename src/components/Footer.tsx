@@ -1,35 +1,86 @@
 'use client';
+import Link from 'next/link';
 import { useState } from 'react';
 import { CodeIcon, GitHubIcon, GlobeIcon, LinkedInIcon, MailIcon } from './icons';
+import { Sprout } from './ui';
 
-const LINKS = [
+const ME = [
   { label: 'Portfolio', href: 'https://zangeel.dev', Icon: GlobeIcon },
   { label: 'GitHub', href: 'https://github.com/b14ckPanther', Icon: GitHubIcon },
   { label: 'LinkedIn', href: 'https://www.linkedin.com/in/nouraldenmousa/', Icon: LinkedInIcon },
-  { label: 'Source', href: 'https://github.com/b14ckPanther/mochi', Icon: CodeIcon },
 ];
-const POLICIES = [
+const MOCHI = [
   { label: 'Plans', href: '/plans' },
-  { label: 'Terms', href: '/terms' },
-  { label: 'Privacy', href: '/privacy' },
+  { label: 'Sign in', href: '/signin' },
+  { label: 'About Mochi', href: '/' },
+];
+const SMALL = [
+  { label: 'Terms of Use', href: '/terms' },
+  { label: 'Privacy Policy', href: '/privacy' },
   { label: 'Accessibility', href: '/accessibility' },
 ];
 const EMAIL = 'nouraldenmousa.is@gmail.com';
+const link = 'inline-flex items-center gap-2.5 py-1 text-soft transition hover:text-text';
 
+/** The bottom of every app page: what Mochi is, who made it, and the small print. */
 export default function Footer() {
   const [copied, setCopied] = useState(false);
   return (
-    <footer className="mt-24 border-t border-line pt-8 pb-10 text-[13.5px] text-mute">
-      <div className="flex flex-wrap items-baseline justify-between gap-6">
-        <div>
-          <div className="text-text">Built by <a href="https://zangeel.dev" target="_blank" rel="noopener noreferrer" className="underline decoration-line underline-offset-4 transition hover:text-accent hover:decoration-accent">Nour Alden Mousa</a></div>
-          <div className="mt-1 max-w-[460px] leading-relaxed">Free and open source, for anyone getting ready for a coding assessment. Mochi and every problem here are original.</div>
+    <footer className="mt-24 border-t border-line pb-10 pt-10 text-[14px]">
+      <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr]">
+        <div className="max-w-[360px]">
+          <div className="flex items-center gap-2 font-display text-[19px] font-extrabold tracking-tight text-text">
+            <Sprout size={16} />
+            Mochi
+          </div>
+          <p className="mt-3 leading-relaxed text-mute">A small teacher for coding assessments. Free and open source. Mochi and every problem here are original.</p>
+          <a href="https://github.com/b14ckPanther/mochi" target="_blank" rel="noopener noreferrer" className={`${link} mt-3`}>
+            <CodeIcon />
+            Read the source
+          </a>
         </div>
-        <nav className="flex flex-wrap items-center gap-x-6 gap-y-2">
-          {LINKS.map(({ label, href, Icon }) => <a key={label} href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 transition hover:text-accent"><Icon />{label}</a>)}
-          <a href={`mailto:${EMAIL}`} className="inline-flex items-center gap-2 transition hover:text-accent"><MailIcon />Email</a>
-          <button onClick={() => { navigator.clipboard?.writeText(EMAIL); setCopied(true); setTimeout(() => setCopied(false), 1600); }} className="font-mono text-[12px] text-faint transition hover:text-text cursor-pointer">{copied ? 'copied' : 'copy email'}</button>
-          {POLICIES.map((l) => <a key={l.href} href={l.href} className="transition hover:text-accent">{l.label}</a>)}
+
+        <div>
+          <h2 className="text-[13px] font-medium text-faint">Made by Nour Alden Mousa</h2>
+          <ul className="mt-3 space-y-1">
+            {ME.map(({ label, href, Icon }) => (
+              <li key={label}>
+                <a href={href} target="_blank" rel="noopener noreferrer" className={link}>
+                  <Icon />
+                  {label}
+                </a>
+              </li>
+            ))}
+            <li className="flex items-center gap-3">
+              <a href={`mailto:${EMAIL}`} className={link}>
+                <MailIcon />
+                Email
+              </a>
+              <button type="button" onClick={() => { navigator.clipboard?.writeText(EMAIL); setCopied(true); setTimeout(() => setCopied(false), 1600); }} className="rounded-full border border-line px-2.5 py-0.5 text-[12px] text-mute transition hover:border-accent hover:text-text">
+                {copied ? 'Copied' : 'Copy'}
+              </button>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <h2 className="text-[13px] font-medium text-faint">Mochi</h2>
+          <ul className="mt-3 space-y-1">
+            {MOCHI.map((l) => (
+              <li key={l.href}>
+                <Link href={l.href} className={link}>{l.label}</Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div className="mt-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line pt-6 text-[13px] text-faint">
+        <span>Free and open source under the MIT licence.</span>
+        <nav aria-label="Policies" className="flex flex-wrap gap-x-5 gap-y-2">
+          {SMALL.map((l) => (
+            <Link key={l.href} href={l.href} className="transition hover:text-soft">{l.label}</Link>
+          ))}
         </nav>
       </div>
     </footer>
