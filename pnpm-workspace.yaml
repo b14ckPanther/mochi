@@ -1,0 +1,3 @@
+allowBuilds:
+  # drizzle-kit uses esbuild; its install script only checks the right binary is present
+  esbuild: true
