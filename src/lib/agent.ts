@@ -108,7 +108,9 @@ async function turn(userText: string) {
       react('sad', 2500); void refreshAllowance(); return;
     }
     s0.msgs.push({ role: 'assistant', content: res.content });
-    for (const b of res.content) if (b.type === 'text' && String(b.text).trim()) push({ kind: 'say', text: String(b.text).replace(/^\s*\[mood:\w+\]\s*/, '') });
+    // plain text only shows when there is no say call too, so the same words don't appear twice
+    const says = res.content.some((b) => b.type === 'tool_use' && b.name === 'say');
+    if (!says) for (const b of res.content) if (b.type === 'text' && String(b.text).trim()) push({ kind: 'say', text: String(b.text).replace(/^\s*\[mood:\w+\]\s*/, '') });
     const uses = res.content.filter((b) => b.type === 'tool_use');
     if (!uses.length) break;
     const results: Block[] = []; let stop = false;
