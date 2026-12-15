@@ -193,7 +193,7 @@ export default function Plans() {
               )
             }
           />
-          <Card name="Your own key" note="A Claude API key" price="Per use" items={['Everything an account gets', 'Unlimited messages', 'Pick Opus, Sonnet or Haiku', 'Pay Anthropic, cents a session']} action={<a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener noreferrer" className={QUIET}>Get a key</a>} />
+          <Card name="Your own key" note="A Claude API key" price="Per use" items={['Everything an account gets', 'Unlimited messages', 'Pick Opus, Sonnet or Haiku', 'Pay Anthropic, cents a session']} action={<Link href="/learn?go=key" className={QUIET}>Add your key</Link>} />
           <Card soon name="Pro" note="No key to manage" price="Soon" items={['No daily limit', 'The best models by default', 'No API key needed']} action={<button type="button" onClick={() => setOpen('waitlist')} className={QUIET}>Join the waitlist</button>} />
         </section>
         {session ? (

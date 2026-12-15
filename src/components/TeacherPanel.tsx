@@ -188,7 +188,7 @@ export default function TeacherPanel() {
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
           {live.allowance && live.allowance.limit !== null ? (
-            <a href="/plans" title="Free plans run on Haiku. See the plans for more." className="pill py-[6px] text-[12.5px]">Haiku 5.5</a>
+            <button onClick={() => setState((x) => { x.view = 'key'; })} title="Free plans run on Haiku. Add your own Claude key to pick any model, with no daily limit." className="pill py-[6px] text-[12.5px] cursor-pointer">Haiku 5.5</button>
           ) : (
             <select aria-label="Model" value={s.model} onChange={(e) => setState((x) => { x.model = e.target.value; })} className="select">
               <option value="claude-opus-5-5">Opus 5.5</option><option value="claude-sonnet-5-5">Sonnet 5.5</option><option value="claude-haiku-5-5">Haiku 5.5</option>
@@ -333,9 +333,12 @@ function LimitCard({ code }: { code: string }) {
           ? 'So many people practiced today that Mochi hit its daily budget. Everything else still works, and Mochi is back tomorrow.'
           : guest
             ? 'Sign in free for 15 a day, and your progress on every device. Lessons, drills and grading never count.'
-            : 'Mochi is back tomorrow. Lessons, drills, grading and the mock test keep working in the meantime.'}
+            : 'Mochi is back tomorrow. Lessons, drills, grading and the mock test keep working in the meantime. Or add your own Claude key for no limit.'}
       </p>
-      {guest ? <a href="/signin?mode=signup" className="btn btn-primary btn-xs mt-3 inline-flex">Sign in free</a> : !busy ? <a href="/plans" className="btn btn-xs mt-3 inline-flex">See the plans</a> : null}
+      <div className="mt-3 flex flex-wrap gap-2">
+        {guest ? <a href="/signin?mode=signup" className="btn btn-primary btn-xs inline-flex">Sign in free</a> : null}
+        <button onClick={() => setState((x) => { x.view = 'key'; })} className={`btn btn-xs inline-flex ${guest ? '' : 'btn-primary'}`}>Use your own key</button>
+      </div>
     </div>
   );
 }

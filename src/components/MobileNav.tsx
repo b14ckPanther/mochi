@@ -163,7 +163,10 @@ function SheetFoot({ canInstall }: { canInstall: boolean }) {
     <div className="mt-5 space-y-3 border-t border-line px-2 pt-4">
       <AccountChip />
       <div className="flex items-center justify-between gap-3">
-        <a href="/" className="m-hit inline-flex items-center px-2 text-[14px] text-mute transition hover:text-text">About Mochi</a>
+        <span className="flex items-center">
+          <a href="/" className="m-hit inline-flex items-center px-2 text-[14px] text-mute transition hover:text-text">About Mochi</a>
+          <button onClick={() => go('key')} className="m-hit inline-flex cursor-pointer items-center px-2 text-[14px] text-mute transition hover:text-text">Claude key</button>
+        </span>
         {canInstall && <button onClick={installApp} className="pill text-accent">Install app</button>}
       </div>
     </div>
