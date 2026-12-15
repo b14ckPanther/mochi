@@ -25,6 +25,7 @@ import { item, passed, setState } from '@/lib/store';
 import { play } from '@/lib/sfx';
 import Pwa from '@/components/Pwa';
 import { course } from '@/lib/course';
+import MobileNav from '@/components/MobileNav';
 
 export default function Page() {
   const s = useAppState();
@@ -63,6 +64,7 @@ export default function Page() {
   return (
     <div className="app">
       <Rail />
+      <MobileNav />
       <main key={v} className="view-in app-main"><div className="app-col">{body}
           <Footer /></div></main>
       <TeacherPanel />
