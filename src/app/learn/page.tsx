@@ -24,6 +24,7 @@ import { afterProgress } from '@/lib/progress';
 import { item, passed, setState } from '@/lib/store';
 import { play } from '@/lib/sfx';
 import Pwa from '@/components/Pwa';
+import { ProgressSync } from '@/components/Account';
 import { course } from '@/lib/course';
 import MobileNav from '@/components/MobileNav';
 
@@ -63,6 +64,7 @@ export default function Page() {
   else body = <Home />;
   return (
     <div className="app">
+      <ProgressSync />
       <Rail />
       <MobileNav />
       <main key={v} className="view-in app-main"><div className="app-col">{body}
