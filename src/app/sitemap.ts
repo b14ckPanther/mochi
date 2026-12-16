@@ -11,5 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE}/privacy`, lastModified: now, changeFrequency: 'yearly', priority: 0.2 },
     { url: `${SITE}/terms`, lastModified: now, changeFrequency: 'yearly', priority: 0.2 },
     { url: `${SITE}/accessibility`, lastModified: now, changeFrequency: 'yearly', priority: 0.2 },
+    { url: `${SITE}/ios/privacy`, lastModified: now, changeFrequency: 'yearly', priority: 0.2 },
+    { url: `${SITE}/ios/support`, lastModified: now, changeFrequency: 'yearly', priority: 0.2 },
   ];
 }
