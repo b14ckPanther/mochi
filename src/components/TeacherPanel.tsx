@@ -12,6 +12,7 @@ import { endSession, learnerDone, learnerShow, learnerStuck, sayToAgent, startSe
 import Roamer, { pendingGrab } from './Roamer';
 import Drawing from './Drawing';
 import { confirmUI } from './Confirm';
+import { useInApp } from '@/lib/appmode';
 import { lockScroll, reducedMotion, setTeacherOpen, useIsPhone, useSwipeDown, useTeacherOpen } from './phone';
 const TeacherScene = dynamic(() => import('./teacher/TeacherScene'), { ssr: false, loading: () => <MochiGlow /> });
 
@@ -20,6 +21,7 @@ type Chip = [string, string];
 export default function TeacherPanel() {
   const s = useAppState();
   const live = useLive();
+  const app = useInApp();
   const view = s.view;
   const ctx = ctxOf(view);
   const chat = s.chats[view] || [];
@@ -188,7 +190,9 @@ export default function TeacherPanel() {
           </span>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
-          {live.allowance && live.allowance.limit !== null ? (
+          {live.allowance && live.allowance.limit !== null && app ? (
+            <span className="pill py-[6px] text-[12.5px]">Haiku 5.5</span>
+          ) : live.allowance && live.allowance.limit !== null ? (
             <button onClick={() => setState((x) => { x.view = 'key'; })} title="Free plans run on Haiku. Add your own Claude key to pick any model, with no daily limit." className="pill py-[6px] text-[12.5px] cursor-pointer">Haiku 5.5</button>
           ) : (
             <select aria-label="Model" value={s.model} onChange={(e) => setState((x) => { x.model = e.target.value; })} className="select">
@@ -322,9 +326,18 @@ function OldDrawing({ code, title }: { code: string; title: string }) {
 
 const isLimit = (code: string) => /^(LIMIT_|BUSY_TODAY)/.test(code);
 
+
 /** Today's messages are spent: say so warmly, and show the next step that fits the plan. */
 function LimitCard({ code }: { code: string }) {
+  const app = useInApp();
   const guest = code === 'LIMIT_GUEST';
+  if (app)
+    return (
+      <div className="rise sheet-lit rounded-[20px] px-4 py-3.5 text-[14px] leading-relaxed">
+        <p className="font-medium text-text">{code === 'BUSY_TODAY' ? 'Mochi is resting for today' : 'That’s all of today’s messages'}</p>
+        <p className="mt-1 text-soft">Mochi is back tomorrow. Lessons, drills and grading keep working in the meantime.</p>
+      </div>
+    );
   const busy = code === 'BUSY_TODAY';
   return (
     <div className="rise sheet-lit rounded-[20px] px-4 py-3.5 text-[14px] leading-relaxed">

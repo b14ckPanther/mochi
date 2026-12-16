@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { CodeIcon, GitHubIcon, GlobeIcon, LinkedInIcon, MailIcon } from './icons';
 import { Sprout } from './ui';
+import { useInApp } from '@/lib/appmode';
 
 const ME = [
   { label: 'Portfolio', href: 'https://zangeel.dev', Icon: GlobeIcon },
@@ -25,6 +26,7 @@ const link = 'inline-flex items-center gap-2.5 py-1 text-soft transition hover:t
 /** The bottom of every app page: what Mochi is, who made it, and the small print. */
 export default function Footer() {
   const [copied, setCopied] = useState(false);
+  const app = useInApp();
   return (
     <footer className="mt-24 border-t border-line pb-10 pt-10 text-[14px]">
       <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr]">
@@ -63,7 +65,7 @@ export default function Footer() {
           </ul>
         </div>
 
-        <div>
+        {app ? null : <div>
           <h2 className="text-[13px] font-medium text-faint">Mochi</h2>
           <ul className="mt-3 space-y-1">
             {MOCHI.map((l) => (
@@ -72,7 +74,7 @@ export default function Footer() {
               </li>
             ))}
           </ul>
-        </div>
+        </div>}
       </div>
 
       <div className="mt-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-line pt-6 text-[13px] text-faint">

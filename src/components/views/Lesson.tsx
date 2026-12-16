@@ -4,6 +4,7 @@ import { CX, LESSONS } from '@/lib/content';
 import { item, updItem, useAppState } from '@/lib/store';
 import { ask, isAsking, lastAskError, outOfMessages, react, useLive } from '@/lib/teacher';
 import { play } from '@/lib/sfx';
+import { inApp } from '@/lib/appmode';
 import Workbench from '../Workbench';
 import { Btn, H1, H2, Html, DifficultyRow, Kicker, mdToHtml } from '../ui';
 
@@ -110,7 +111,7 @@ export default function Lesson({ id }: { id: string }) {
 /** Why an ask could not go out, in words the learner can act on. */
 function whyNot(code: string | null): string {
   if (!code) return 'Mochi could not answer just now. Try again in a moment.';
-  if (code === 'LIMIT_GUEST') return 'That was today\'s last free message. Sign in free for 15 a day, or come back tomorrow.';
+  if (code === 'LIMIT_GUEST') return inApp() ? 'That was today\'s last free message. Mochi is back tomorrow.' : 'That was today\'s last free message. Sign in free for 15 a day, or come back tomorrow.';
   if (code === 'LIMIT_ACCOUNT') return 'That was all your Mochi messages for today. Mochi is back tomorrow.';
   if (code === 'BUSY_TODAY') return 'Mochi is resting for today. It\'s back tomorrow.';
   if (code === 'NO_KEY') return 'Mochi is not connected. Add your API key to .env.local.';
