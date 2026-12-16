@@ -249,8 +249,6 @@ body { min-height: 100vh; -webkit-font-smoothing: antialiased; }
 .lp-logo--text { height: auto; background: none; -webkit-mask: none; mask: none; font: 700 calc(var(--lp-logo) * 0.5) / 1 var(--font-display); letter-spacing: -0.02em; white-space: nowrap; }
 .lp-rail-foot { position: absolute; z-index: 2; left: 0; right: 0; bottom: calc(6 * var(--lp-vh)); padding: 0 var(--lp-pad); display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
 .lp-rail-foot p { max-width: 560px; font-size: 14.5px; line-height: 1.6; color: var(--lp-mute); text-wrap: balance; }
-.lp-rail-pause { appearance: none; background: none; border: 0; padding: 4px 2px; font: inherit; font-size: 13.5px; color: var(--lp-mute); text-decoration: underline; text-decoration-color: var(--lp-faint); text-underline-offset: 5px; cursor: pointer; }
-.lp-rail-pause:hover { color: var(--lp-bone); }
 
 .lp-lessons { z-index: 2; padding: calc(16 * var(--lp-vh)) var(--lp-pad) calc(20 * var(--lp-vh)) 39vw; }
 .lp-lessons-head { max-width: 600px; }
@@ -345,7 +343,7 @@ body { min-height: 100vh; -webkit-font-smoothing: antialiased; }
   .lp-mark, .lp-nav, .lp-btn, .lp-logo { transition: none; }
   .lp-belt { justify-content: center; }
   .lp-belt-run { animation: none; flex-wrap: wrap; justify-content: center; row-gap: 30px; padding-right: 0; max-width: 100%; }
-  .lp-belt-run[aria-hidden='true'], .lp-rail-pause { display: none; }
+  .lp-belt-run[aria-hidden='true'] { display: none; }
   .lp-belts { -webkit-mask-image: none; mask-image: none; padding: 10px var(--lp-pad); gap: 30px; --lp-logo: clamp(22px, 2.5vw, 36px); }
   .lp-belt-run { gap: 30px clamp(28px, 3.6vw, 56px); }
   .lp-zzz span { animation-duration: 7s; }

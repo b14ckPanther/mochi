@@ -33,7 +33,6 @@ function Mark({ logo, echo }: { logo: Logo; echo: boolean }) {
 
 export default function LogoRail() {
   const ref = useRef<HTMLDivElement>(null);
-  const [paused, setPaused] = useState(false);
   const [held, setHeld] = useState(false);
 
   useEffect(() => {
@@ -77,7 +76,7 @@ export default function LogoRail() {
       <h2 id="lp-rail-title" className="lp-rail-head">
         Get ready for the coding tests at
       </h2>
-      <div ref={ref} className="lp-belts" role="group" aria-labelledby="lp-rail-title" data-paused={paused || held}>
+      <div ref={ref} className="lp-belts" role="group" aria-labelledby="lp-rail-title" data-paused={held}>
         {ROWS.map((row, r) => (
           <div key={r} className="lp-belt" data-way={r === 0 ? 'left' : 'right'}>
             <ul className="lp-belt-run">
@@ -99,9 +98,6 @@ export default function LogoRail() {
       </div>
       <div className="lp-rail-foot">
         <p>The problems in Mochi are original, built on the patterns these tests lean on. The marks belong to their owners and are here only to name the companies.</p>
-        <button type="button" className="lp-rail-pause" aria-pressed={paused} onClick={() => setPaused((v) => !v)}>
-          {paused ? 'Let the logos move' : 'Hold the logos still'}
-        </button>
       </div>
     </>
   );
