@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useEffect } from 'react';
 import { useSession } from '@/lib/auth-client';
 import { startSync, useSyncStatus } from '@/lib/sync';
+import { useInApp } from '@/lib/appmode';
 
 /** While someone is signed in, their progress is kept in their account. Renders nothing. */
 export function ProgressSync() {
@@ -18,6 +19,8 @@ const SAID = { off: 'Account', syncing: 'Saving…', saved: 'Progress saved', er
 /** Who is signed in, as a small chip: their picture (or initial) and first name, or a Sign in link. */
 export function AccountChip({ className = '', compact = false }: { className?: string; compact?: boolean }) {
   const { data, isPending } = useSession();
+  const app = useInApp();
+  if (app && !data) return null;
   if (isPending) return <span className={`inline-block h-9 ${compact ? 'w-20' : 'w-full'} ${className}`} aria-hidden="true" />;
   if (!data)
     return (

@@ -6,6 +6,7 @@ import { SoundToggle } from './SoundToggle';
 import { AccountChip } from './Account';
 import { useOwnKey } from '@/lib/ownkey-client';
 import { Sprout } from './ui';
+import { useInApp } from '@/lib/appmode';
 import { useEffect, useRef, useState } from 'react';
 import { play } from '@/lib/sfx';
 import { item, passed, setState, useAppState, xpOf } from '@/lib/store';
@@ -15,6 +16,7 @@ export function go(v: string) { play('click'); setState((s) => { s.view = v; });
 /** The desktop rail. On phones the header and tab bar in MobileNav take its place. */
 export default function Rail() {
   const canInstall = useCanInstall();
+  const app = useInApp();
   const s = useAppState();
   const own = useOwnKey();
   const v = s.view;
@@ -66,8 +68,8 @@ export default function Rail() {
       </div>
       <div className="space-y-3 px-3 pt-4">
         <AccountChip />
-        <button onClick={() => go('key')} aria-current={s.view === 'key' ? 'page' : undefined} className={`block cursor-pointer px-1 text-[12.5px] transition hover:text-text ${s.view === 'key' ? 'text-text' : 'text-mute'}`}>{own ? 'Using your Claude key' : 'Use your own Claude key'}</button>
-        <div className="flex items-center justify-between gap-3 whitespace-nowrap"><SoundToggle /><div className="flex items-center gap-3">{canInstall && <button onClick={installApp} className="pill py-1 text-[12px] text-accent">Install app</button>}<a href="/" className="text-[12.5px] text-mute transition hover:text-text">About Mochi</a></div></div>
+        {app ? null : <button onClick={() => go('key')} aria-current={s.view === 'key' ? 'page' : undefined} className={`block cursor-pointer px-1 text-[12.5px] transition hover:text-text ${s.view === 'key' ? 'text-text' : 'text-mute'}`}>{own ? 'Using your Claude key' : 'Use your own Claude key'}</button>}
+        <div className="flex items-center justify-between gap-3 whitespace-nowrap"><SoundToggle /><div className="flex items-center gap-3">{canInstall && !app && <button onClick={installApp} className="pill py-1 text-[12px] text-accent">Install app</button>}{app ? null : <a href="/" className="text-[12.5px] text-mute transition hover:text-text">About Mochi</a>}</div></div>
       </div>
     </nav>
   );

@@ -1,4 +1,5 @@
 'use client';
+import { useInApp } from '@/lib/appmode';
 import { AccountChip } from './Account';
 import { useEffect, useRef, useState } from 'react';
 import { DRILLS, LC, LESSONS } from '@/lib/content';
@@ -159,6 +160,8 @@ function Dot({ state, n }: { state: 'done' | 'tried' | 'none'; n: number }) {
 }
 
 function SheetFoot({ canInstall }: { canInstall: boolean }) {
+  const app = useInApp();
+  if (app) return null;
   return (
     <div className="mt-5 space-y-3 border-t border-line px-2 pt-4">
       <AccountChip />
