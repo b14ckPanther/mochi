@@ -13,7 +13,9 @@ const gl = { launchOptions: { args: ['--use-gl=angle', '--enable-unsafe-swiftsha
 
 export default defineConfig({
   testDir: 'e2e',
-  timeout: 60_000,
+  // CI has no GPU: opening Mochi on the phone layout can freeze the page for half a minute while the
+  // 3D scene is drawn in software, so a test that opens Mochi and keeps going needs more than a minute there
+  timeout: CI ? 120_000 : 60_000,
   expect: { timeout: 15_000 },
   retries: CI ? 1 : 0,
   // one browser at a time in CI: its 2 cores draw the 3D scene in software, and two at once starve each other
